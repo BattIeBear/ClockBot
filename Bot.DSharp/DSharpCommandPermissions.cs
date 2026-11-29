@@ -21,7 +21,7 @@ namespace Bot.DSharp
                 return true;
             }
 
-            await DenyAsync(ctx, "You must have the Discord **Administrator** permission to use this command.");
+            await DenyAsync(ctx, "You must have **Administrator Permissions** to use this command.");
             return false;
         }
 
@@ -46,7 +46,7 @@ namespace Bot.DSharp
                 townRecord.StorytellerRoleId == 0 ||
                 !ctx.Member.Roles.Any(role => role.Id == townRecord.StorytellerRoleId))
             {
-                await DenyAsync(ctx, "You must have this town's **Storyteller** role to use this command.");
+                await DenyAsync(ctx, "You must be a **Storyteller** to use this command.");
                 return false;
             }
 
@@ -60,7 +60,30 @@ namespace Bot.DSharp
                 return true;
             }
 
-            return await RequireStorytellerAsync(ctx);
+            if (ctx.Guild is null || ctx.Member is null)
+            {
+                await DenyAsync(ctx, "This command can only be used in a server.");
+                return false;
+            }
+
+            var townDb = ctx.ServiceProvider.GetService(typeof(ITownDatabase)) as ITownDatabase;
+
+            if (townDb == null)
+            {
+                throw new System.InvalidOperationException("ITownDatabase is not registered in the service provider.");
+            }
+
+            var townRecord = await townDb.GetTownRecordAsync(ctx.Guild.Id, ctx.Channel.Id);
+
+            if (townRecord == null ||
+                townRecord.StorytellerRoleId == 0 ||
+                !ctx.Member.Roles.Any(role => role.Id == townRecord.StorytellerRoleId))
+            {
+                await DenyAsync(ctx, "You must be a **Storyteller** or have **Administrator Permissions** to use this command.");
+                return false;
+            }
+
+            return true;
         }
 
         private static async Task DenyAsync(SlashCommandContext ctx, string message)

@@ -70,5 +70,36 @@ namespace Bot.DSharp
                     .Select(x => new DSharpMember(x))
                     .ToList());
         }
+
+        [Command("whisper")]
+        [Description("Privately send a message to a player")]
+        public async Task WhisperCommand(
+            SlashCommandContext ctx,
+            [Description("The player who will receive the message")] DiscordUser recipient,
+            [Description("The message to send privately")] string message)
+        {
+            if (!await DSharpCommandPermissions.RequireStorytellerAsync(ctx))
+            {
+                return;
+            }
+
+            if (ctx.Guild is null || ctx.Member is not DiscordMember sender)
+            {
+                return;
+            }
+
+            var member = await ctx.Guild.GetMemberAsync(recipient.Id);
+
+            if (member is null)
+            {
+                return;
+            }
+
+            await m_botMessaging.CommandWhisperMessageAsync(
+                new DSharpInteractionContext(ctx),
+                new DSharpMember(sender),
+                new DSharpMember(member),
+                message);
+        }
     }
 }

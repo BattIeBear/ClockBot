@@ -5,6 +5,7 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace Bot.Core
@@ -134,6 +135,21 @@ namespace Bot.Core
             return "The Evil team has been informed, misleadingly.";
         }
 
+        public async Task<string> SendWhisperMessage(IMember sender, IMember recipient, string message)
+        {
+            ProcessLogger logger = new(m_logger);
+            try
+            {
+                await recipient.SendMessageAsync($"{sender.DisplayName} says:\n{message}");
+                return $"Whisper successfully sent to {recipient.DisplayName}.";
+            }
+            catch (Exception ex)
+            {
+                logger.LogException(ex, "sending a whisper");
+                return $"Unable to send a whisper to {recipient.DisplayName}. Their DMs may be unavailable.";
+            }
+        }
+
         public Task CommandEvilMessageAsync(IBotInteractionContext ctx, IMember demon, IReadOnlyCollection<IMember> minions, IMember? magician)
         {
             return m_townCommandQueue.QueueInteractionAsync("Informing...", ctx, async () =>
@@ -163,6 +179,16 @@ namespace Bot.Core
             {
                 await m_commandMetricsDatabase.RecordCommand("legion", m_dateTime.Now);
                 string msg = await SendLegionMessage(legions);
+                return InteractionResult.FromMessage(msg);
+            });
+        }
+
+        public Task CommandWhisperMessageAsync(IBotInteractionContext ctx, IMember sender, IMember recipient, string message)
+        {
+            return m_townCommandQueue.QueueInteractionAsync("Sending whisper...", ctx, async () =>
+            {
+                await m_commandMetricsDatabase.RecordCommand("whisper", m_dateTime.Now);
+                string msg = await SendWhisperMessage(sender, recipient, message);
                 return InteractionResult.FromMessage(msg);
             });
         }
