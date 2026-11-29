@@ -1,4 +1,3 @@
-
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -10,12 +9,27 @@ namespace Bot.Core.Lookup
     {
         private readonly IOfficialUrlProvider m_urlProvider;
 
+        private static readonly HashSet<string> s_characterTeams = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "townsfolk",
+            "outsider",
+            "minion",
+            "demon"
+        };
+
+        private static readonly HashSet<string> s_specialCharacterTeams = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "traveller",
+            "fabled",
+            "loric"
+        };
+
         public OfficialScriptParser(IServiceProvider serviceProvider)
         {
             serviceProvider.Inject(out m_urlProvider);
         }
 
-        public GetOfficialCharactersResult ParseOfficialData(IEnumerable<string> scriptJsons, IEnumerable<string> characterJsons)
+        public GetOfficialCharactersResult ParseOfficialData(IEnumerable<string> scriptJsons, IEnumerable<string> characterJsons, IEnumerable<string> specialCharacterJsons)
         {
             Dictionary<string, ScriptData> scriptIdToScriptMap = new();
             List<ScriptData> scripts = new();
@@ -28,10 +42,16 @@ namespace Bot.Core.Lookup
 
             Dictionary<string, CharacterDataWithScript> charIdToCharMap = new();
             List<CharacterDataWithScript> charList = new();
+            List<CharacterDataWithScript> specialCharList = new();
 
             foreach (var characterJson in characterJsons)
             {
-                ParseCharacters(characterJson, charIdToCharMap, charList, scriptIdToScriptMap);
+                ParseCharacters(characterJson, s_characterTeams, charIdToCharMap, charList, scriptIdToScriptMap);
+            }
+
+            foreach (var characterJson in specialCharacterJsons)
+            {
+                ParseCharacters(characterJson, s_specialCharacterTeams, charIdToCharMap, specialCharList, scriptIdToScriptMap);
             }
 
             foreach (var script in scripts)
@@ -49,13 +69,18 @@ namespace Bot.Core.Lookup
             }
 
             List<GetOfficialCharactersItem> retItems = new();
-
             foreach (var cd in charList)
             {
                 retItems.Add(new GetOfficialCharactersItem(cd.CharacterData, cd.Scripts));
             }
 
-            return new GetOfficialCharactersResult(retItems, scripts);
+            List<GetOfficialCharactersItem> retSpecialItems = new();
+            foreach (var cd in specialCharList)
+            {
+                retSpecialItems.Add(new GetOfficialCharactersItem(cd.CharacterData, cd.Scripts));
+            }
+
+            return new GetOfficialCharactersResult(retItems, scripts, retSpecialItems);
         }
 
         private static void ParseScripts(string scriptsJson, ICollection<ScriptData> scripts, Dictionary<string, ScriptData> scriptIdToScriptMap, Dictionary<ScriptData, IReadOnlyCollection<string>> scriptCharactersMap)
@@ -108,17 +133,20 @@ namespace Bot.Core.Lookup
                 {
                     if (roleArray.Count <= 0)
                     {
-                        sd.AlmanacUrl = OfficialWikiHelper.GetWikiUrl(name); // NOTE: Almanac only valid for official scripts with a roles list that is empty. Weird, but that's how it's set up
+                        sd.AlmanacUrl = OfficialWikiHelper.GetWikiUrl(name);
                     }
                     else
                     {
-                        scriptCharactersMap[sd] = roleArray.Where(t => t != null && t.Type == JTokenType.String).Select(t => t.Value<string>()!).ToArray();
+                        scriptCharactersMap[sd] = roleArray
+                            .Where(t => t != null && t.Type == JTokenType.String)
+                            .Select(t => t.Value<string>()!)
+                            .ToArray();
                     }
                 }
             }
         }
 
-        private void ParseCharacters(string characterJson, IDictionary<string, CharacterDataWithScript> charIdToCharMap, ICollection<CharacterDataWithScript> charList, IDictionary<string, ScriptData> scriptIdToScriptMap)
+        private void ParseCharacters(string characterJson, ISet<string> allowedTeams, IDictionary<string, CharacterDataWithScript> charIdToCharMap, ICollection<CharacterDataWithScript> charList, IDictionary<string, ScriptData> scriptIdToScriptMap)
         {
             JArray? arr;
             try
@@ -142,6 +170,12 @@ namespace Bot.Core.Lookup
                     continue;
                 }
 
+                var team = JsonParseUtil.GetObjectStringProp(obj, "team");
+                if (string.IsNullOrWhiteSpace(team) || !allowedTeams.Contains(team))
+                {
+                    continue;
+                }
+
                 CharacterData? cd = JsonParseUtil.ParseCharacterData(obj, isOfficial: true);
                 if (cd == null)
                 {
@@ -159,7 +193,7 @@ namespace Bot.Core.Lookup
                 var id = JsonParseUtil.GetObjectStringProp(obj, "id");
                 if (!string.IsNullOrWhiteSpace(id))
                 {
-                    charIdToCharMap[id] = cdws; // NOTE: Not great support for duped ids. Not even sure what I would do. Expected no duped ids
+                    charIdToCharMap[id] = cdws;
                 }
 
                 var scriptId = JsonParseUtil.GetObjectStringProp(obj, "edition");

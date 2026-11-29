@@ -1,6 +1,7 @@
 ﻿using Bot.Api;
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Bot.Core.Lookup
@@ -30,18 +31,52 @@ namespace Bot.Core.Lookup
             var now = DateTime.Now;
 
             if (m_lastResult != null && m_lastResultTime > now - TimeSpan.FromDays(1))
+            {
                 return m_lastResult;
+            }
 
-            var scriptTasks = m_urlProvider.ScriptUrls.Select(m_downloader.DownloadStringAsync);
-            var charTasks = m_urlProvider.CharacterUrls.Select(m_downloader.DownloadStringAsync);
+            var scriptTasks = m_urlProvider.ScriptUrls
+                .Select(url => m_downloader.DownloadStringAsync(url))
+                .ToArray();
 
-            await Task.WhenAll(scriptTasks.Concat(charTasks).ToList());
+            var characterUrls = m_urlProvider.CharacterUrls.ToArray();
+            var specialCharacterUrls = m_urlProvider.SpecialCharacterUrls.ToArray();
 
-            var validScripts = scriptTasks.Select(t => t.Result.Data).Where(d => d != null).Select(d => d!);
-            var validChars = charTasks.Select(t => t.Result.Data).Where(d => d != null).Select(d => d!);
+            var allCharacterUrls = characterUrls
+                .Concat(specialCharacterUrls)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
 
-            m_lastResult = m_scriptParser.ParseOfficialData(validScripts, validChars);
+            var characterTasks = allCharacterUrls.ToDictionary(
+                url => url,
+                url => m_downloader.DownloadStringAsync(url),
+                StringComparer.OrdinalIgnoreCase);
+
+            await Task.WhenAll(scriptTasks.Concat(characterTasks.Values).ToArray());
+
+            var validScripts = scriptTasks
+                .Select(task => task.Result.Data)
+                .Where(data => data != null)
+                .Select(data => data!);
+
+            var downloadedCharacters = characterTasks.ToDictionary(
+                entry => entry.Key,
+                entry => entry.Value.Result.Data,
+                StringComparer.OrdinalIgnoreCase);
+
+            var validCharacters = characterUrls
+                .Select(url => downloadedCharacters[url])
+                .Where(data => data != null)
+                .Select(data => data!);
+
+            var validSpecialCharacters = specialCharacterUrls
+                .Select(url => downloadedCharacters[url])
+                .Where(data => data != null)
+                .Select(data => data!);
+
+            m_lastResult = m_scriptParser.ParseOfficialData(validScripts, validCharacters, validSpecialCharacters);
             m_lastResultTime = now;
+
             return m_lastResult;
         }
 

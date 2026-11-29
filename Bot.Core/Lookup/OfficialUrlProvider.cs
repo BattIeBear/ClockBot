@@ -7,6 +7,7 @@ namespace Bot.Core.Lookup
     {
         public IReadOnlyCollection<string> ScriptUrls => s_editionUrls;
         public IReadOnlyCollection<string> CharacterUrls => s_characterUrls;
+        public IReadOnlyCollection<string> SpecialCharacterUrls => s_specialCharacterUrls;
         public string RawSourceRoot => s_rawSourceRoot;
         public IReadOnlyDictionary<string, string> ScriptMakerUrls => s_scriptMakerUrls;
         public IReadOnlyDictionary<string, string> ScriptAuthors => s_scriptAuthors;
@@ -19,6 +20,11 @@ namespace Bot.Core.Lookup
         };
 
         private static readonly string[] s_characterUrls = new[]
+        {
+            $"{s_rawSourceRoot}roles.json",
+        };
+
+        private static readonly string[] s_specialCharacterUrls = new[]
         {
             $"{s_rawSourceRoot}roles.json",
             $"{s_rawSourceRoot}fabled.json",

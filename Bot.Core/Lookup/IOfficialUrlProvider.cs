@@ -7,6 +7,7 @@ namespace Bot.Core.Lookup
         string RawSourceRoot { get; }
         IReadOnlyCollection<string> ScriptUrls { get; }
         IReadOnlyCollection<string> CharacterUrls { get; }
+        IReadOnlyCollection<string> SpecialCharacterUrls { get; }
         IReadOnlyDictionary<string, string> ScriptMakerUrls { get; }
         IReadOnlyDictionary<string, string> ScriptAuthors { get; }
     }

@@ -4,6 +4,6 @@ namespace Bot.Core.Lookup
 {
     public interface IOfficialScriptParser
     {
-        GetOfficialCharactersResult ParseOfficialData(IEnumerable<string> scriptJsons, IEnumerable<string> characterJsons);
+        GetOfficialCharactersResult ParseOfficialData(IEnumerable<string> scriptJsons, IEnumerable<string> characterJsons, IEnumerable<string> specialCharacterJsons);
     }
 }
