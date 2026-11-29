@@ -5,10 +5,10 @@ namespace Bot.Api.Database
 {
     public interface ILookupRoleDatabase
     {
-        Task<IReadOnlyCollection<string>> GetScriptUrlsAsync(ulong guildId);
+        Task<IReadOnlyCollection<ILookupRoleRecord>> GetScriptsAsync(ulong guildId);
 
-        Task AddScriptUrlAsync(ulong guildId, string url);
+        Task AddScriptAsync(ulong guildId, string name, string author, string url);
 
-        Task RemoveScriptUrlAsync(ulong guildId, string url);
+        Task RemoveScriptAsync(ulong guildId, string name);
     }
 }

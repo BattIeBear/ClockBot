@@ -9,12 +9,10 @@ namespace Test.Bot.Core.Lookup
     public class TestLookupServiceRegistration : TestBase
     {
         [Theory]
-        [InlineData(typeof(ICustomScriptParser), typeof(CustomScriptParser))]
         [InlineData(typeof(IStringDownloader), typeof(StringDownloader))]
         [InlineData(typeof(ICharacterStorage), typeof(CharacterStorage))]
         [InlineData(typeof(ICharacterLookup), typeof(CharacterLookup))]
         [InlineData(typeof(IOfficialCharacterCache), typeof(OfficialCharacterCache))]
-        [InlineData(typeof(ICustomScriptCache), typeof(CustomScriptCache))]
         [InlineData(typeof(IOfficialUrlProvider), typeof(OfficialUrlProvider))]
         [InlineData(typeof(IOfficialScriptParser), typeof(OfficialScriptParser))]
         public void RegisterLookupServices_CreatesAllRequiredCoreServices(Type serviceInterface, Type serviceImpl)

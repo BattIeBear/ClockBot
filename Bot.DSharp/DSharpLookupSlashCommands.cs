@@ -30,52 +30,54 @@ namespace Bot.DSharp
 
         [Command("addscript")]
         [RequirePermissions(DiscordPermission.Administrator)]
-        [Description("Add a script json URL for later lookup")]
+        [Description("Register a custom Blood on the Clocktower script")]
         public async Task AddScriptCommand(
             SlashCommandContext ctx,
-            [Description("URL pointing at a json file for the script")] string scriptJsonUrl)
+            [Description("Name of the script")] string name,
+            [Description("Author of the script")] string author,
+            [Description("Blood on the Clocktower Script Maker link")] string link)
         {
             if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx))
-            {
                 return;
-            }
 
-            await m_botLookup.AddScriptAsync(new DSharpInteractionContext(ctx), scriptJsonUrl);
+            await m_botLookup.AddScriptAsync(
+                new DSharpInteractionContext(ctx),
+                name,
+                author,
+                link);
         }
 
         [Command("removescript")]
         [RequirePermissions(DiscordPermission.Administrator)]
-        [Description("Remove script json URL previously added")]
+        [Description("Remove a custom script from this server")]
         public async Task RemoveScriptCommand(
             SlashCommandContext ctx,
-            [Description("URL pointing at a json file for the script")] string scriptJsonUrl)
+            [Description("Name of the custom script")] string name)
         {
             if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx))
-            {
                 return;
-            }
 
-            await m_botLookup.RemoveScriptAsync(new DSharpInteractionContext(ctx), scriptJsonUrl);
+            await m_botLookup.RemoveScriptAsync(
+                new DSharpInteractionContext(ctx),
+                name);
         }
 
-        [Command("listscripts")]
-        [Description("List script json URLs added to this server")]
+        [Command("showallscripts")]
+        [Description("List official and custom scripts available to this server")]
         public Task ListScriptsCommand(SlashCommandContext ctx)
         {
             return m_botLookup.ListScriptsAsync(new DSharpInteractionContext(ctx));
         }
 
-        [Command("refreshscripts")]
-        [RequirePermissions(DiscordPermission.Administrator)]
-        [Description("Refresh scripts registered for this server")]
-        public async Task RefreshScriptsCommand(SlashCommandContext ctx)
+        [Command("showscript")]
+        [Description("Show a script's details and Script Maker link")]
+        public Task ShowScriptCommand(
+            SlashCommandContext ctx,
+            [Description("Name of the script")] string name)
         {
-            if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx))
-            {
-                return;
-            }
-
-            await m_botLookup.RefreshScriptsAsync(new DSharpInteractionContext(ctx));
+            return m_botLookup.ShowScriptAsync(
+                new DSharpInteractionContext(ctx),
+                name);
         }
     }
 }

@@ -8,6 +8,12 @@
 * Improved error handling, nullability, and overall code maintainability.
 * Added character autocomplete to the /role command, supporting official and server-specific custom characters.
 * Added the /playercount command.
+* Redesigned custom script management to use Blood on the Clocktower Script Maker links instead of JSON URLs.
+* Added `/addscript` and `/removescript` commands for registering and removing custom scripts on individual servers.
+* Added `/showallscripts` to display the three official scripts and all custom scripts registered on the server, including their authors.
+* Added `/showscript` to display a script's name, author, and Script Maker link.
+* Updated official script listings to use Script Maker links and identify The Pandemonium Institute as the author.
+* Removed custom script downloading, parsing, and caching. Custom scripts are now stored as registrations only.
 
 ## Version 3.0.0
 

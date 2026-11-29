@@ -6,10 +6,12 @@ namespace Bot.Core.Lookup
     public class GetOfficialCharactersResult
     {
         public IReadOnlyCollection<GetOfficialCharactersItem> Items { get; }
+        public IReadOnlyCollection<ScriptData> Scripts { get; }
 
-        public GetOfficialCharactersResult(IEnumerable<GetOfficialCharactersItem> items)
+        public GetOfficialCharactersResult(IEnumerable<GetOfficialCharactersItem> items, IEnumerable<ScriptData> scripts)
         {
             Items = items.ToArray();
+            Scripts = scripts.ToArray();
         }
     }
 
@@ -17,6 +19,7 @@ namespace Bot.Core.Lookup
     {
         public CharacterData Character { get; }
         public IReadOnlyCollection<ScriptData> Scripts { get; }
+
         public GetOfficialCharactersItem(CharacterData character, IEnumerable<ScriptData> scripts)
         {
             Character = character;

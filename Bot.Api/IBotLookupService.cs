@@ -6,10 +6,10 @@ namespace Bot.Api
     public interface IBotLookupService
     {
         Task LookupAsync(IBotInteractionContext ctx, string lookupString);
-        Task AddScriptAsync(IBotInteractionContext ctx, string scriptJsonUrl);
-        Task RemoveScriptAsync(IBotInteractionContext ctx, string scriptJsonUrl);
+        Task AddScriptAsync(IBotInteractionContext ctx, string name, string author, string url);
+        Task RemoveScriptAsync(IBotInteractionContext ctx, string name);
         Task ListScriptsAsync(IBotInteractionContext ctx);
-        Task RefreshScriptsAsync(IBotInteractionContext ctx);
+        Task ShowScriptAsync(IBotInteractionContext ctx, string name);
         Task<IReadOnlyCollection<string>> GetCharacterNamesAsync(ulong guildId, string searchString);
     }
 }

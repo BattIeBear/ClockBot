@@ -485,8 +485,8 @@ namespace Bot.Core
         }
 
         public Task PlayerCountAsync(IBotInteractionContext ctx) =>
-    m_interactionWrapper.WrapInteractionAsync("Looking up player count...", ctx,
-        l => PerformPlayerCount(l, ctx));
+            m_interactionWrapper.WrapInteractionAsync("Looking up player count...", ctx,
+            l => PerformPlayerCount(l, ctx));
 
         private async Task<InteractionResult> PerformPlayerCount(IProcessLogger _, IBotInteractionContext ctx)
         {

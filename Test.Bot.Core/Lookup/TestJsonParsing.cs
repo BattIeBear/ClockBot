@@ -8,8 +8,6 @@ namespace Test.Bot.Core.Lookup
 {
     public class TestJsonParsing : TestBase
     {
-        private const string ValidMetaJson = "{\"id\":\"_meta\",\"name\":\"script name\"}";
-
         private readonly Mock<IOfficialUrlProvider> m_mockUrlProvider = new();
 
         public TestJsonParsing()
@@ -17,87 +15,6 @@ namespace Test.Bot.Core.Lookup
             RegisterMock(m_mockUrlProvider);
 
             m_mockUrlProvider.SetupGet(up => up.RawSourceRoot).Returns("https://raw.path/to/source/");
-        }
-
-        [Fact]
-        public void CustomScript_NoMeta_ReturnsNoResults()
-        {
-            var result = PerformCustomParse("[]");
-
-            Assert.Empty(result.ScriptsWithCharacters);
-        }
-
-        [Fact]
-        public void CustomScript_UnnamedMeta_ReturnsNoResults()
-        {
-            var result = PerformCustomParse("[{{\"id\":\"_meta\"}}]");
-
-            Assert.Empty(result.ScriptsWithCharacters);
-        }
-
-        [Fact]
-        public void CustomScript_JustMeta_ReturnsValidScriptNoCharacters()
-        {
-            string scriptName = "script name";
-            string providedAlmanacUrl = "almanac url";
-            string expectedAlmanacUrl = "almanac%20url";
-            string author = "author name";
-
-            var result = PerformCustomParse($"[{{\"id\":\"_meta\",\"name\":\"{scriptName}\",\"almanac\":\"{providedAlmanacUrl}\",\"author\":\"{author}\"}}]");
-
-            Assert.Collection(result.ScriptsWithCharacters,
-                swc =>
-                {
-                    Assert.Equal(scriptName, swc.Script.Name);
-                    Assert.Equal(expectedAlmanacUrl, swc.Script.AlmanacUrl);
-                    Assert.Equal(author, swc.Script.Author);
-                    Assert.False(swc.Script.IsOfficial);
-                    Assert.Empty(swc.Characters);
-                });
-        }
-
-        [Theory]
-        [InlineData("this is not a valid array, it's a string")]
-        [InlineData("{\"name\":\"this is not a valid array, it's an object\"}")]
-        public void CustomScript_NotValidArray_EmptyResult(string json)
-        {
-            var result = PerformCustomParse(json);
-
-            Assert.Empty(result.ScriptsWithCharacters);
-        }
-
-        [Fact]
-        public void CustomScript_2Characters_ReturnsBoth()
-        {
-            string char1Name = "char1 name";
-            string char2Name = "char2 name";
-            string char1Ability = "char1 ability";
-            string char2Ability = "char2 ability";
-
-            string char1Json = $"{{\"id\":\"someid1\",\"name\":\"{char1Name}\",\"ability\":\"{char1Ability}\",\"team\":\"townsfolk\"}}";
-            string char2Json = $"{{\"id\":\"someid2\",\"name\":\"{char2Name}\",\"ability\":\"{char2Ability}\",\"team\":\"townsfolk\"}}";
-
-            var result = PerformCustomParse($"[{ValidMetaJson},{char1Json},{char2Json}]");
-
-            Assert.Collection(result.ScriptsWithCharacters,
-                swc =>
-                {
-                    Assert.Collection(swc.Characters,
-                        c =>
-                        {
-                            Assert.Equal(char1Name, c.Name);
-                            Assert.Equal(char1Ability, c.Ability);
-                            Assert.Equal(CharacterTeam.Townsfolk, c.Team);
-                            Assert.False(c.IsOfficial);
-                        },
-                        c =>
-                        {
-                            Assert.Equal(char2Name, c.Name);
-                            Assert.Equal(char2Ability, c.Ability);
-                            Assert.Equal(CharacterTeam.Townsfolk, c.Team);
-                            Assert.False(c.IsOfficial);
-                        });
-                });
         }
 
         private const string TbId = "tb";
@@ -165,7 +82,6 @@ namespace Test.Bot.Core.Lookup
                             Assert.True(s.IsOfficial);
                             Assert.Equal(TbName, s.Name);
                             Assert.Equal(TbAlmanac, s.AlmanacUrl);
-                            Assert.Equal(OfficialAuthor, s.Author);
                         });
                 });
         }
@@ -214,7 +130,6 @@ namespace Test.Bot.Core.Lookup
                         s =>
                         {
                             Assert.Equal(LufName, s.Name);
-                            Assert.Equal(OfficialAuthor, s.Author);
                             Assert.True(s.IsOfficial);
                             Assert.Null(s.AlmanacUrl);
                         });
@@ -336,12 +251,6 @@ namespace Test.Bot.Core.Lookup
             var result = JsonParseUtil.ParseCharacterData(JObject.Parse(charJson), isOfficial: isOfficial);
             Assert.NotNull(result);
             return result!;
-        }
-
-        private static GetCustomScriptResult PerformCustomParse(string json)
-        {
-            var csp = new CustomScriptParser();
-            return csp.ParseScript(json);
         }
     }
 }

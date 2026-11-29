@@ -1,16 +1,18 @@
 ﻿using Bot.Api.Database;
 using MongoDB.Bson.Serialization.Attributes;
-using System.Collections.Generic;
 
 namespace Bot.Database
 {
     [BsonIgnoreExtraElements]
     public class MongoLookupRoleRecord : ILookupRoleRecord
     {
-        [BsonElement("server")]
-        public ulong GuildId { get; set; }
+        [BsonElement("name")]
+        public string Name { get; set; } = string.Empty;
 
-        [BsonElement("urls")]
-        public List<string> Urls { get; set; } = new();
+        [BsonElement("author")]
+        public string Author { get; set; } = string.Empty;
+
+        [BsonElement("url")]
+        public string Url { get; set; } = string.Empty;
     }
 }
