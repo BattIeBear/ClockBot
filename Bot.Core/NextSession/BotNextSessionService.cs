@@ -52,19 +52,22 @@ namespace Bot.Core.NextSession
             }
             else
             {
-                var availableScripts = await m_botLookup.GetScriptNamesAsync(
-                    ctx.Guild.Id,
-                    string.Empty);
-
                 foreach (var storyteller in session.Storytellers)
                 {
-                    string script = !string.IsNullOrWhiteSpace(storyteller.ScriptName) &&
-                        availableScripts.Any(x => string.Equals(
-                            x,
-                            storyteller.ScriptName,
-                            StringComparison.OrdinalIgnoreCase))
-                            ? storyteller.ScriptName
-                            : "*TBD*";
+                    string script = "*TBD*";
+
+                    if (!string.IsNullOrWhiteSpace(storyteller.ScriptName))
+                    {
+                        string? scriptUrl = await m_botLookup.GetScriptUrlAsync(
+                            ctx.Guild.Id,
+                            storyteller.ScriptName);
+
+                        if (!string.IsNullOrWhiteSpace(scriptUrl))
+                        {
+                            // the brackets remove the preview
+                            script = $"[{storyteller.ScriptName}](<{scriptUrl}>)";
+                        }
+                    }
 
                     message.AppendLine($"{storyteller.DisplayName} running {script}");
                 }

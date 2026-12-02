@@ -202,13 +202,22 @@ namespace Bot.Core.Lookup
 
 
         private async Task<InteractionResult> PerformShowScriptAsync(
-            IProcessLogger _, IBotInteractionContext ctx, string name)
+            IProcessLogger _,
+            IBotInteractionContext ctx,
+            string name)
         {
             name = name.Trim();
 
             if (string.IsNullOrWhiteSpace(name))
             {
                 return "A script name is required.";
+            }
+
+            string? scriptUrl = await GetScriptUrlAsync(ctx.Guild.Id, name);
+
+            if (scriptUrl == null)
+            {
+                return $"No script named \"{name}\" was found.";
             }
 
             var officialEntry = m_urlProvider.ScriptMakerUrls.FirstOrDefault(x =>
@@ -220,19 +229,14 @@ namespace Bot.Core.Lookup
                     ? officialAuthor
                     : "Author not available";
 
-                return InteractionResult.FromMessage($"**{officialEntry.Key}**\nAuthor: {author}\n[Open Script Maker]({officialEntry.Value})");
+                return InteractionResult.FromMessage($"**{officialEntry.Key}**\nAuthor: {author}\n[Open Script Maker]({scriptUrl})");
             }
 
             var customScripts = await m_lookupDb.GetScriptsAsync(ctx.Guild.Id);
-            var customScript = customScripts.FirstOrDefault(x =>
+            var customScript = customScripts.First(x =>
                 string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
 
-            if (customScript == null)
-            {
-                return $"No script named \"{name}\" was found.";
-            }
-
-            return InteractionResult.FromMessage($"**{customScript.Name}**\nAuthor: {customScript.Author}\n[Open Script Maker]({customScript.Url})");
+            return InteractionResult.FromMessage($"**{customScript.Name}**\nAuthor: {customScript.Author}\n[Open Script Maker]({scriptUrl})");
         }
 
 
@@ -257,6 +261,30 @@ namespace Bot.Core.Lookup
                            string.Equals(parameter[0], "script", StringComparison.OrdinalIgnoreCase) &&
                            !string.IsNullOrWhiteSpace(parameter[1]);
                 });
+        }
+
+        public async Task<string?> GetScriptUrlAsync(ulong guildId, string name)
+        {
+            name = name.Trim();
+
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return null;
+            }
+
+            var officialEntry = m_urlProvider.ScriptMakerUrls.FirstOrDefault(x =>
+                string.Equals(x.Key, name, StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrEmpty(officialEntry.Key))
+            {
+                return officialEntry.Value;
+            }
+
+            var customScripts = await m_lookupDb.GetScriptsAsync(guildId);
+            var customScript = customScripts.FirstOrDefault(x =>
+                string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
+
+            return customScript?.Url;
         }
     }
 }

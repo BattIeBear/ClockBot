@@ -12,5 +12,6 @@ namespace Bot.Api
         Task ShowScriptAsync(IBotInteractionContext ctx, string name);
         Task<IReadOnlyCollection<string>> GetCharacterNamesAsync(ulong guildId, string searchString);
         Task<IReadOnlyCollection<string>> GetScriptNamesAsync(ulong guildId, string searchString);
+        Task<string?> GetScriptUrlAsync(ulong guildId, string name);
     }
 }
