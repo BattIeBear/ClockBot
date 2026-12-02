@@ -16,6 +16,7 @@ namespace Bot.Database
             childSp.AddService<IAnnouncementDatabaseFactory>(new AnnouncementDatabaseFactory());
             childSp.AddService<IGameMetricDatabaseFactory>(new GameMetricDatabaseFactory());
             childSp.AddService<ICommandMetricDatabaseFactory>(new CommandMetricDatabaseFactory());
+            childSp.AddService<INextSessionDatabaseFactory>(new NextSessionDatabaseFactory());
             return childSp;
         }
     }

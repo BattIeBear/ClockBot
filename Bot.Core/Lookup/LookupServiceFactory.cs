@@ -1,6 +1,7 @@
 ﻿using Bot.Api;
 using Bot.Base;
 using System;
+using Bot.Core.NextSession;
 
 namespace Bot.Core.Lookup
 {
@@ -26,6 +27,7 @@ namespace Bot.Core.Lookup
 
             sp.AddService<ILookupEmbedBuilder>(new LookupEmbedBuilder(sp));
             sp.AddService<IBotLookupService>(new BotLookupService(sp));
+            sp.AddService<IBotNextSessionService>(new BotNextSessionService(sp));
 
             return sp;
         }

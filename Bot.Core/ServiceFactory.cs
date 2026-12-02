@@ -2,6 +2,7 @@
 using Bot.Base;
 using Bot.Core.Callbacks;
 using Bot.Core.Interaction;
+using Bot.Core.NextSession;
 using Serilog;
 using System;
 using System.Threading;

@@ -45,8 +45,7 @@ namespace Test.Bot.Core.Lookup
         public void OfficialParse_JustCharacters_ReturnsCharacters()
         {
             var op = new OfficialScriptParser(GetServiceProvider());
-            var result = op.ParseOfficialData(new string[] { }, new[] { $"[{PoisonerJson}]", $"[{SavantJson}]" });
-
+            var result = op.ParseOfficialData(new string[] { }, new[] { $"[{PoisonerJson}]", $"[{SavantJson}]" }, new string[] { });
             Assert.Collection(result.Items,
                 i =>
                 {
@@ -70,8 +69,7 @@ namespace Test.Bot.Core.Lookup
         public void OfficialParse_CharacterInScript_ReturnsCharacterInScript()
         {
             var op = new OfficialScriptParser(GetServiceProvider());
-            var result = op.ParseOfficialData(new[] { $"[{TbJson}]" }, new[] { $"[{PoisonerJson}]" });
-
+            var result = op.ParseOfficialData(new[] { $"[{TbJson}]" }, new[] { $"[{PoisonerJson}]" }, new string[] { });
             Assert.Collection(result.Items,
                 i =>
                 {
@@ -90,8 +88,7 @@ namespace Test.Bot.Core.Lookup
         public void OfficialParse_InvalidScriptJson_Continues()
         {
             var op = new OfficialScriptParser(GetServiceProvider());
-            var result = op.ParseOfficialData(new[] { $"[\"this is invalid data\"]" }, new[] { $"[{PoisonerJson}]" });
-
+            var result = op.ParseOfficialData(new[] { $"[\"this is invalid data\"]" }, new[] { $"[{PoisonerJson}]" }, new string[] { });
             Assert.Collection(result.Items,
                 i =>
                 {
@@ -103,8 +100,7 @@ namespace Test.Bot.Core.Lookup
         public void OfficialParse_InvalidCharacterJson_Continues()
         {
             var op = new OfficialScriptParser(GetServiceProvider());
-            var result = op.ParseOfficialData(new string[] {}, new[] { $"[\"invalid role json\",{PoisonerJson},\"another invalid role json\"]" });
-
+            var result = op.ParseOfficialData(new string[] { }, new[] { $"[\"invalid role json\",{PoisonerJson},\"another invalid role json\"]" }, new string[] { });
             Assert.Collection(result.Items,
                 i =>
                 {
@@ -116,8 +112,7 @@ namespace Test.Bot.Core.Lookup
         public void OfficialParse_TeensyvilleScript_FindsCharacter()
         {
             var op = new OfficialScriptParser(GetServiceProvider());
-            var result = op.ParseOfficialData(new[] { $"[{LufJson}]" }, new[] { $"[{SavantJson}]" });
-
+            var result = op.ParseOfficialData(new[] { $"[{LufJson}]" }, new[] { $"[{SavantJson}]" }, new string[] { });
             Assert.Collection(result.Items,
                 i =>
                 {
@@ -140,8 +135,7 @@ namespace Test.Bot.Core.Lookup
         public void OfficialParse_UnofficialScript_MarkedUnofficial()
         {
             var op = new OfficialScriptParser(GetServiceProvider());
-            var result = op.ParseOfficialData(new[] { $"[{UnofficialJson}]" }, new[] { $"[{SavantJson}]" });
-
+            var result = op.ParseOfficialData(new[] { $"[{UnofficialJson}]" }, new[] { $"[{SavantJson}]" }, new string[] { });
             Assert.Collection(result.Items,
                 i =>
                 {

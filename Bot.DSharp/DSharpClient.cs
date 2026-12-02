@@ -81,8 +81,10 @@ namespace Bot.DSharp
                 services.AddSingleton((IBotGameplayInteractionHandler)botServices.GetService(typeof(IBotGameplayInteractionHandler))!);
                 services.AddSingleton((IBotMessaging)botServices.GetService(typeof(IBotMessaging))!);
                 services.AddSingleton((IBotLookupService)botServices.GetService(typeof(IBotLookupService))!);
+                services.AddSingleton((IBotNextSessionService)botServices.GetService(typeof(IBotNextSessionService))!);
                 services.AddSingleton((IAnnouncer)botServices.GetService(typeof(IAnnouncer))!);
                 services.AddSingleton((ITownDatabase)botServices.GetService(typeof(ITownDatabase))!);
+                services.AddSingleton((INextSessionDatabase)botServices.GetService(typeof(INextSessionDatabase))!);
             });
 
             var commandTypes = new[]
@@ -91,7 +93,8 @@ namespace Bot.DSharp
                 typeof(DSharpMessagingSlashCommands),
                 typeof(DSharpLookupSlashCommands),
                 typeof(DSharpMiscSlashCommands),
-                typeof(DSharpSetupSlashCommands)
+                typeof(DSharpSetupSlashCommands),
+                typeof(DSharpNextSessionSlashCommands)
             };
 
             m_builder.UseCommands(

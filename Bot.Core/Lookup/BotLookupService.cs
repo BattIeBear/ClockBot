@@ -57,7 +57,18 @@ namespace Bot.Core.Lookup
                 l => PerformShowScriptAsync(l, ctx, name));
 
         public Task<IReadOnlyCollection<string>> GetCharacterNamesAsync(ulong guildId, string searchString) => m_characterLookup.GetCharacterNamesAsync(guildId, searchString);
+        
+        public async Task<IReadOnlyCollection<string>> GetScriptNamesAsync(ulong guildId, string searchString)
+        {
+            var customScripts = await m_lookupDb.GetScriptsAsync(guildId);
 
+            return m_urlProvider.ScriptMakerUrls.Keys
+                .Concat(customScripts.Select(x => x.Name))
+                .Where(x => x.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+        }
         private async Task<InteractionResult> PerformLookupAsync(IProcessLogger _, IBotInteractionContext ctx, string lookupString)
         {
             var lookupResult = await m_characterLookup.LookupCharacterAsync(ctx.Guild.Id, lookupString);
@@ -136,6 +147,11 @@ namespace Bot.Core.Lookup
             IProcessLogger _, IBotInteractionContext ctx)
         {
             var customScripts = await m_lookupDb.GetScriptsAsync(ctx.Guild.Id);
+
+            if (m_urlProvider.ScriptMakerUrls.Count == 0 && customScripts.Count == 0)
+            {
+                return "No scripts are available.";
+            }
 
             const string reset = "\x1b[0m";
             const string red = "\x1b[31m";

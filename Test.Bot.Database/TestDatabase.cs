@@ -105,26 +105,31 @@ namespace Test.Bot.Database
 			var mockAnnouncementDb = new Mock<IAnnouncementDatabase>(MockBehavior.Strict);
 			var mockGameMetricDb = new Mock<IGameMetricDatabase>(MockBehavior.Strict);
 			var mockCommandMetricDb = new Mock<ICommandMetricDatabase>(MockBehavior.Strict);
-			var mockLookupRoleDbFactory = RegisterMock(new Mock<ILookupRoleDatabaseFactory>(MockBehavior.Strict));
+            var mockNextSessionDb = new Mock<INextSessionDatabase>(MockBehavior.Strict);
+
+            var mockLookupRoleDbFactory = RegisterMock(new Mock<ILookupRoleDatabaseFactory>(MockBehavior.Strict));
 			var mockTownLookupFactory = RegisterMock(new Mock<ITownDatabaseFactory>(MockBehavior.Strict));
 			var mockGameActivityDbFactory = RegisterMock(new Mock<IGameActivityDatabaseFactory>(MockBehavior.Strict));
 			var mockAnnouncementDbFactory = RegisterMock(new Mock<IAnnouncementDatabaseFactory>(MockBehavior.Strict));
 			var mockGameMetricDbFactory = RegisterMock(new Mock<IGameMetricDatabaseFactory>(MockBehavior.Strict));
 			var mockCommandMetricDbFactory = RegisterMock(new Mock<ICommandMetricDatabaseFactory>(MockBehavior.Strict));
-
+            var mockNextSessionDbFactory = RegisterMock(new Mock<INextSessionDatabaseFactory>(MockBehavior.Strict));
+            
 			mockGameActivityDbFactory.Setup(gadbf => gadbf.CreateGameActivityDatabase(It.Is<IMongoDatabase>(md => md == mockDatabase.Object))).Returns(mockGameActivityDb.Object);
 			mockLookupRoleDbFactory.Setup(lrdbf => lrdbf.CreateLookupRoleDatabase(It.Is<IMongoDatabase>(md => md == mockDatabase.Object))).Returns(mockLookupRoleDb.Object);
 			mockAnnouncementDbFactory.Setup(adbf => adbf.CreateAnnouncementDatabase(It.Is<IMongoDatabase>(md => md == mockDatabase.Object))).Returns(mockAnnouncementDb.Object);
 			mockGameMetricDbFactory.Setup(gmdbf => gmdbf.CreateGameMetricDatabase(It.Is<IMongoDatabase>(md => md == mockDatabase.Object))).Returns(mockGameMetricDb.Object);
 			mockCommandMetricDbFactory.Setup(gmdbf => gmdbf.CreateCommandMetricDatabase(It.Is<IMongoDatabase>(md => md == mockDatabase.Object))).Returns(mockCommandMetricDb.Object);
-
+            mockNextSessionDbFactory.Setup(f => f.CreateNextSessionDatabase(It.Is<IMongoDatabase>(md => md == mockDatabase.Object))).Returns(mockNextSessionDb.Object);
+            
 			mockTownLookupFactory.Setup(tlf => tlf.CreateTownLookup(It.Is<IMongoDatabase>(md => md == mockDatabase.Object))).Returns(mockTownLookup.Object);
 			DatabaseFactory db = new(GetServiceProvider());
 
 			var result = db.CreateDatabaseServices(mockDatabase.Object);
 
 			mockTownLookupFactory.Verify(tlf => tlf.CreateTownLookup(It.Is<IMongoDatabase>(md => md == mockDatabase.Object)), Times.Once);
-			Assert.Equal(mockTownLookup.Object, result.GetService<ITownDatabase>());
+            mockNextSessionDbFactory.Verify(f => f.CreateNextSessionDatabase(It.Is<IMongoDatabase>(md => md == mockDatabase.Object)), Times.Once);
+            Assert.Equal(mockTownLookup.Object, result.GetService<ITownDatabase>());
 		}
 	}
 }

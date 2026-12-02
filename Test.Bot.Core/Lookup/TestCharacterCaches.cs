@@ -30,15 +30,17 @@ namespace Test.Bot.Core.Lookup
                 .ReturnsAsync(() => new DownloadResult(null));
 
             m_mockOfficialParser
-                .Setup(p => p.ParseOfficialData(
-                    It.IsAny<IEnumerable<string>>(),
-                    It.IsAny<IEnumerable<string>>()))
+            .Setup(p => p.ParseOfficialData(
+                It.IsAny<IEnumerable<string>>(),
+                It.IsAny<IEnumerable<string>>(),
+                It.IsAny<IEnumerable<string>>()))
                 .Returns(new GetOfficialCharactersResult(
                     Enumerable.Empty<GetOfficialCharactersItem>(),
                     Enumerable.Empty<ScriptData>()));
 
             m_mockOfficialUrlProvider.SetupGet(p => p.ScriptUrls).Returns(Array.Empty<string>());
             m_mockOfficialUrlProvider.SetupGet(p => p.CharacterUrls).Returns(Array.Empty<string>());
+            m_mockOfficialUrlProvider.SetupGet(p => p.SpecialCharacterUrls).Returns(Array.Empty<string>());
 
             m_mockDateTime.SetupGet(dt => dt.Now).Returns(() => m_currentTime);
         }
@@ -92,7 +94,8 @@ namespace Test.Bot.Core.Lookup
             m_mockOfficialParser
                 .Setup(p => p.ParseOfficialData(
                     It.Is<IEnumerable<string>>(s => s.SequenceEqual(new[] { sj1, sj2 })),
-                    It.Is<IEnumerable<string>>(c => c.SequenceEqual(new[] { cj1, cj2 }))))
+                    It.Is<IEnumerable<string>>(c => c.SequenceEqual(new[] { cj1, cj2 })),
+                    It.Is<IEnumerable<string>>(s => !s.Any())))
                 .Returns(expectedResult);
 
             var oc = new OfficialCharacterCache(GetServiceProvider());
@@ -111,6 +114,7 @@ namespace Test.Bot.Core.Lookup
             m_mockOfficialParser
                 .Setup(p => p.ParseOfficialData(
                     It.IsAny<IEnumerable<string>>(),
+                    It.IsAny<IEnumerable<string>>(),
                     It.IsAny<IEnumerable<string>>()))
                 .Returns(expectedResult);
 
@@ -125,9 +129,7 @@ namespace Test.Bot.Core.Lookup
             Assert.Equal(expectedResult, result1);
             Assert.Equal(expectedResult, result2);
 
-            m_mockOfficialParser.Verify(
-                p => p.ParseOfficialData(It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>()),
-                Times.Once);
+            m_mockOfficialParser.Verify(p => p.ParseOfficialData(It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>()), Times.Once);
 
             m_mockDownloader.Verify(d => d.DownloadStringAsync(It.IsAny<string>()), Times.Exactly(2));
         }
@@ -146,6 +148,7 @@ namespace Test.Bot.Core.Lookup
             m_mockOfficialParser
                 .SetupSequence(p => p.ParseOfficialData(
                     It.IsAny<IEnumerable<string>>(),
+                    It.IsAny<IEnumerable<string>>(),
                     It.IsAny<IEnumerable<string>>()))
                 .Returns(expectedResult1)
                 .Returns(expectedResult2);
@@ -161,8 +164,7 @@ namespace Test.Bot.Core.Lookup
 
             var result2 = AssertCompletedTask(() => oc.GetOfficialCharactersAsync());
 
-            m_mockOfficialParser.Verify(
-                p => p.ParseOfficialData(It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>()),
+            m_mockOfficialParser.Verify(p => p.ParseOfficialData(It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>()),
                 Times.Exactly(2));
 
             m_mockDownloader.Verify(d => d.DownloadStringAsync(It.IsAny<string>()), Times.Exactly(4));
@@ -185,6 +187,7 @@ namespace Test.Bot.Core.Lookup
             m_mockOfficialParser
                 .SetupSequence(p => p.ParseOfficialData(
                     It.IsAny<IEnumerable<string>>(),
+                    It.IsAny<IEnumerable<string>>(),
                     It.IsAny<IEnumerable<string>>()))
                 .Returns(expectedResult1)
                 .Returns(expectedResult2);
@@ -201,8 +204,8 @@ namespace Test.Bot.Core.Lookup
             var result2 = AssertCompletedTask(() => oc.GetOfficialCharactersAsync());
 
             m_mockOfficialParser.Verify(
-                p => p.ParseOfficialData(It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>()),
-                Times.Exactly(2));
+                p => p.ParseOfficialData(It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>()),
+            Times.Exactly(2));
 
             m_mockDownloader.Verify(d => d.DownloadStringAsync(It.IsAny<string>()), Times.Exactly(4));
 
