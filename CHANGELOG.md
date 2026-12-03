@@ -14,6 +14,15 @@
 * Added `/showscript` to display a script's name, author, and Script Maker link.
 * Updated official script listings to use Script Maker links and identify The Pandemonium Institute as the author.
 * Removed custom script downloading, parsing, and caching. Custom scripts are now stored as registrations only.
+* Added /next to display the next scheduled session for a Discord server, including its date, time, Storytellers, assigned scripts, and confirmed players.
+** Added /next_updateschedule to update the scheduled session date and time.
+** Added /next_addstoryteller and /next_removestoryteller to manage the next session's Storytellers and script assignments.
+** Added /next_addplayer and /next_removeplayer to manage confirmed players for the next session.
+** Added /next_clear to clear the next session's schedule and attendance lists.
+** Added script links to the /next output.
+* Added /whisper to privately send a message to a player.
+
+Improved command authorization for Administrator and town-specific Storyteller command
 
 ## Version 3.0.0
 
