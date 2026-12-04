@@ -1,5 +1,4 @@
-﻿
-using Bot.Api;
+﻿using Bot.Api;
 using Bot.Api.Database;
 using DSharpPlus;
 using DSharpPlus.Commands;
@@ -87,20 +86,20 @@ namespace Bot.DSharp
                 services.AddSingleton((INextSessionDatabase)botServices.GetService(typeof(INextSessionDatabase))!);
             });
 
-            var commandTypes = new[]
-            {
-                typeof(DSharpGameSlashCommands),
-                typeof(DSharpMessagingSlashCommands),
-                typeof(DSharpLookupSlashCommands),
-                typeof(DSharpMiscSlashCommands),
-                typeof(DSharpSetupSlashCommands),
-                typeof(DSharpNextSessionSlashCommands)
-            };
+            //var commandTypes = new[]
+            //{
+            //    typeof(DSharpGameSlashCommands),
+            //    typeof(DSharpMessagingSlashCommands),
+            //    typeof(DSharpLookupSlashCommands),
+            //    typeof(DSharpMiscSlashCommands),
+            //    typeof(DSharpSetupSlashCommands),
+            //    typeof(DSharpNextSessionSlashCommands)
+            //};
 
             m_builder.UseCommands(
                 (serviceProvider, extension) =>
                 {
-                    extension.AddCommands(commandTypes);
+                    extension.AddCommands(DSharpCommandRegistry.CommandTypes);
                     extension.AddProcessor(
                         new SlashCommandProcessor(
                             new SlashCommandConfiguration

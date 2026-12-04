@@ -1,5 +1,4 @@
-﻿
-using Bot.Api.Database;
+﻿using Bot.Api.Database;
 using DSharpPlus.Commands.Processors.SlashCommands;
 using DSharpPlus.Entities;
 using System.Linq;
@@ -25,11 +24,10 @@ namespace Bot.DSharp
             return false;
         }
 
-        public static async Task<bool> RequireStorytellerAsync(SlashCommandContext ctx)
+        public static async Task<bool> HasStorytellerAccessAsync(SlashCommandContext ctx)
         {
             if (ctx.Guild is null || ctx.Member is null)
             {
-                await DenyAsync(ctx, "This command can only be used in a server.");
                 return false;
             }
 
@@ -42,15 +40,26 @@ namespace Bot.DSharp
 
             var townRecord = await townDb.GetTownRecordAsync(ctx.Guild.Id, ctx.Channel.Id);
 
-            if (townRecord == null ||
-                townRecord.StorytellerRoleId == 0 ||
-                !ctx.Member.Roles.Any(role => role.Id == townRecord.StorytellerRoleId))
+            return townRecord != null &&
+                townRecord.StorytellerRoleId != 0 &&
+                ctx.Member.Roles.Any(role => role.Id == townRecord.StorytellerRoleId);
+        }
+
+        public static async Task<bool> RequireStorytellerAsync(SlashCommandContext ctx)
+        {
+            if (ctx.Guild is null || ctx.Member is null)
             {
-                await DenyAsync(ctx, "You must be a **Storyteller** to use this command.");
+                await DenyAsync(ctx, "This command can only be used in a server.");
                 return false;
             }
 
-            return true;
+            if (await HasStorytellerAccessAsync(ctx))
+            {
+                return true;
+            }
+
+            await DenyAsync(ctx, "You must be a **Storyteller** to use this command.");
+            return false;
         }
 
         public static async Task<bool> RequireStorytellerOrAdministratorAsync(SlashCommandContext ctx)
@@ -66,24 +75,13 @@ namespace Bot.DSharp
                 return false;
             }
 
-            var townDb = ctx.ServiceProvider.GetService(typeof(ITownDatabase)) as ITownDatabase;
-
-            if (townDb == null)
+            if (await HasStorytellerAccessAsync(ctx))
             {
-                throw new System.InvalidOperationException("ITownDatabase is not registered in the service provider.");
+                return true;
             }
 
-            var townRecord = await townDb.GetTownRecordAsync(ctx.Guild.Id, ctx.Channel.Id);
-
-            if (townRecord == null ||
-                townRecord.StorytellerRoleId == 0 ||
-                !ctx.Member.Roles.Any(role => role.Id == townRecord.StorytellerRoleId))
-            {
-                await DenyAsync(ctx, "You must be a **Storyteller** or have **Administrator Permissions** to use this command.");
-                return false;
-            }
-
-            return true;
+            await DenyAsync(ctx, "You must be a **Storyteller** or have **Administrator Permissions** to use this command.");
+            return false;
         }
 
         private static async Task DenyAsync(SlashCommandContext ctx, string message)

@@ -1,5 +1,4 @@
-﻿
-using Bot.Api;
+﻿using Bot.Api;
 using DSharpPlus.Commands;
 using DSharpPlus.Commands.ContextChecks;
 using DSharpPlus.Commands.Processors.SlashCommands;
@@ -26,8 +25,8 @@ namespace Bot.DSharp
         [Description("Create a new Town on this server")]
         public async Task CreateTownCommand(SlashCommandContext ctx,
             [Description("Town Name")] string townName,
-            [Description("Server Player Role - only they can see the town")] DiscordRole? playerRole = null,
-            [Description("Server Storyteller Role - only they can see control channels")] DiscordRole? stRole = null,
+            [Description("Server Player Role")] DiscordRole? playerRole = null,
+            [Description("Server Storyteller Role")] DiscordRole? stRole = null,
             [Description("If true, a Night category full of cottages will be created")] bool useNight = true)
         {
             if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx))
@@ -41,6 +40,7 @@ namespace Bot.DSharp
             await m_botSetup.CreateTownAsync(new DSharpInteractionContext(ctx), townName, wrappedPlayerRole, wrappedStRole, useNight);
         }
 
+        [BotCommandAccess(BotCommandAccess.StorytellerOrAdministrator)]
         [Command("towninfo")]
         [Description("Get info about any town registered for this server and channel")]
         public async Task TownInfoCommand(SlashCommandContext ctx)

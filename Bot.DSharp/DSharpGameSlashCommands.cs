@@ -1,5 +1,4 @@
-﻿
-using Bot.Api;
+﻿using Bot.Api;
 using DSharpPlus.Commands;
 using DSharpPlus.Commands.Processors.SlashCommands;
 using DSharpPlus.Entities;
@@ -22,6 +21,7 @@ namespace Bot.DSharp
             m_botGameplayHandler = botGameplayHandler;
         }
 
+        [BotCommandAccess(BotCommandAccess.Storyteller)]
         [Command("night")]
         [Description("Move all active players from Town Square into Cottages for the night")]
         public async Task NightCommand(SlashCommandContext ctx)
@@ -34,6 +34,7 @@ namespace Bot.DSharp
             await m_botGameplayHandler.CommandNightAsync(new DSharpInteractionContext(ctx));
         }
 
+        [BotCommandAccess(BotCommandAccess.Storyteller)]
         [Command("day")]
         [Description("Move all active players from Cottages to Town Square")]
         public async Task DayCommand(SlashCommandContext ctx)
@@ -46,6 +47,7 @@ namespace Bot.DSharp
             await m_botGameplayHandler.CommandDayAsync(new DSharpInteractionContext(ctx));
         }
 
+        [BotCommandAccess(BotCommandAccess.Storyteller)]
         [Command("vote")]
         [Description("Move all active players to Town Square for voting")]
         public async Task VoteCommand(SlashCommandContext ctx)
@@ -58,6 +60,7 @@ namespace Bot.DSharp
             await m_botGameplayHandler.CommandVoteAsync(new DSharpInteractionContext(ctx));
         }
 
+        [BotCommandAccess(BotCommandAccess.Storyteller)]
         [Command("votetimer")]
         [Description("Move all active players to Town Square for voting after a provided amount of time")]
         public async Task VoteTimerCommand(
@@ -73,6 +76,7 @@ namespace Bot.DSharp
             await m_botGameplayHandler.RunVoteTimerAsync(new DSharpInteractionContext(ctx), timeString);
         }
 
+        [BotCommandAccess(BotCommandAccess.Storyteller)]
         [Command("stopvotetimer")]
         [Description("Cancels an outstanding call to `/votetimer`.")]
         public async Task StopVoteTimerCommand(SlashCommandContext ctx)
@@ -85,6 +89,7 @@ namespace Bot.DSharp
             await m_botGameplayHandler.RunStopVoteTimerAsync(new DSharpInteractionContext(ctx));
         }
 
+        [BotCommandAccess(BotCommandAccess.Storyteller)]
         [Command("endgame")]
         [Description("End any current game, removing roles etc")]
         public async Task EndGameCommand(SlashCommandContext ctx)
@@ -97,6 +102,7 @@ namespace Bot.DSharp
             await m_botGameplayHandler.CommandEndGameAsync(new DSharpInteractionContext(ctx));
         }
 
+        [BotCommandAccess(BotCommandAccess.Storyteller)]
         [Command("storytellers")]
         [Description("Explicitly list which users should be Storytellers")]
         public async Task StorytellersCommand(
