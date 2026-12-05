@@ -1,17 +1,18 @@
 ﻿using Bot.Api.Database;
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Bot.Database
 {
     [BsonIgnoreExtraElements]
     internal class MongoGameMetricRecord : IGameMetricRecord
     {
-        public int TownHash { get; set; } = 0;
+        public ObjectId Id { get; set; }
+
+        public ulong GuildId { get; set; }
+
+        public ulong ControlChannelId { get; set; }
 
         public DateTime FirstActivity { get; set; }
 

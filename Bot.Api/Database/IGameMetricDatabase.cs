@@ -19,5 +19,6 @@ namespace Bot.Api.Database
         public Task RecordEndGameAsync(TownKey townKey, DateTime timestamp);
 
         public Task<DateTime?> GetMostRecentGameAsync(TownKey townKey);
+        Task InitializeAsync();
     }
 }

@@ -3,6 +3,7 @@ using Bot.Base;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
 using System;
+using System.Threading.Tasks;
 
 namespace Bot.Database
 {
@@ -44,11 +45,11 @@ namespace Bot.Database
         // TODO: This connect call should probably call out to a smaller class or two that handle this, via an interface, so we can
         // test this Connect call itself (which is currently not tested). However, at the moment, all the calls from this Connect
         // call ARE tested, so we're pretty covered.
-        public IServiceProvider Connect()
+        public async Task<IServiceProvider> ConnectAsync()
         {
             var client = ConnectToMongoClient();
             var database = ConnectToMongoDatabase(client);
-            return CreateDatabaseServices(database);
+            return await CreateDatabaseServicesAsync(database);
         }
 
         public IMongoClient ConnectToMongoClient()
@@ -72,16 +73,21 @@ namespace Bot.Database
             return database;
         }
 
-        public IServiceProvider CreateDatabaseServices(IMongoDatabase mongoDatabase)
+        public async Task<IServiceProvider> CreateDatabaseServicesAsync(IMongoDatabase mongoDatabase)
         {
             var childSp = new ServiceProvider(m_serviceProvider);
             childSp.AddService(m_townLookupFactory.CreateTownLookup(mongoDatabase));
             childSp.AddService(m_gameActivityDatabaseFactory.CreateGameActivityDatabase(mongoDatabase));
             childSp.AddService(m_lookupRoleDatabaseFactory.CreateLookupRoleDatabase(mongoDatabase));
             childSp.AddService(m_announcementDatabaseFactory.CreateAnnouncementDatabase(mongoDatabase));
-            childSp.AddService(m_gameMetricDatabaseFactory.CreateGameMetricDatabase(mongoDatabase));
+
+            var gameMetricDatabase = m_gameMetricDatabaseFactory.CreateGameMetricDatabase(mongoDatabase);
+            await gameMetricDatabase.InitializeAsync();
+            childSp.AddService(gameMetricDatabase);
+
             childSp.AddService(m_commandMetricDatabaseFactory.CreateCommandMetricDatabase(mongoDatabase));
             childSp.AddService(m_nextSessionDatabaseFactory.CreateNextSessionDatabase(mongoDatabase));
+
             return childSp;
         }
 

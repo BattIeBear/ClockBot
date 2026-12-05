@@ -60,7 +60,7 @@ namespace Bot.Main
             sp = Database.ServiceFactory.RegisterServices(sp);
 
             DatabaseFactory dbp = new(sp);
-            sp = dbp.Connect();
+            sp = await dbp.ConnectAsync();
 
             sp = Core.ServiceFactory.RegisterCoreServices(sp, ct);
             sp = Core.Lookup.LookupServiceFactory.RegisterCoreLookupServices(sp);
