@@ -18,7 +18,7 @@ namespace Bot.Core
         private readonly IDateTime m_dateTime;
         private readonly IBotClient m_botClient;
 
-        public event EventHandler<TownCleanupRequestedArgs>? CleanupRequested;
+        public event TownCleanupRequestedEventHandler? CleanupRequested;
 
         public TownCleanup(IServiceProvider services)
         {
@@ -78,12 +78,17 @@ namespace Bot.Core
 
             try
             {
-                CleanupRequested?.Invoke(this, new TownCleanupRequestedArgs(key));
+                if (CleanupRequested != null)
+                {
+                    foreach (TownCleanupRequestedEventHandler handler in CleanupRequested.GetInvocationList())
+                    {
+                        await handler(this, new TownCleanupRequestedArgs(key));
+                    }
+                }
             }
             catch (Exception ex)
             {
                 Serilog.Log.Error("CleanupTown hit an exception: {@ex}", ex);
-                // Do what?
             }
             finally
             {

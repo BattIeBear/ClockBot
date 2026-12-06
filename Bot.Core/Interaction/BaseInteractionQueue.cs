@@ -12,6 +12,7 @@ namespace Bot.Core.Interaction
         private readonly IShutdownPreventionService m_shutdownPreventionService;
 
         private readonly Dictionary<TKey, Queue<QueueItem>> m_keyToCommandQueue = new();
+        private readonly object m_queueLock = new();
 
         private readonly TaskCompletionSource m_readyToShutdown = new();
         private bool m_shutdownRequested = false;
@@ -32,25 +33,61 @@ namespace Bot.Core.Interaction
             try
             {
                 await context.DeferInteractionResponse();
-                var webhook = m_botSystem.CreateWebhookBuilder().WithContent(m_shutdownRequested ? ShutdownRequestedMessage : initialMessage);
+
+                bool shutdownRequested;
+                lock (m_queueLock)
+                {
+                    shutdownRequested = m_shutdownRequested;
+                }
+
+                var webhook = m_botSystem.CreateWebhookBuilder()
+                    .WithContent(shutdownRequested ? ShutdownRequestedMessage : initialMessage);
+
                 await context.EditResponseAsync(webhook);
 
-                if (m_shutdownRequested)
+                if (shutdownRequested)
+                {
                     return;
+                }
 
                 QueueItem newItem = new(context, queuedTask);
-
                 var key = KeyFromContext(context);
-                if (m_keyToCommandQueue.TryGetValue(key, out var queue))
-                    queue.Enqueue(newItem); // If queue exists it should already be processing
-                else
-                {
-                    queue = new();
-                    m_keyToCommandQueue.Add(key, queue);
-                    queue.Enqueue(newItem);
+                bool startProcessing = false;
 
-                    // Process the queue, but don't wait for it to complete
-                    ProcessQueue(key);
+                lock (m_queueLock)
+                {
+                    if (m_shutdownRequested)
+                    {
+                        shutdownRequested = true;
+                    }
+                    else
+                    {
+                        if (m_keyToCommandQueue.TryGetValue(key, out var queue))
+                        {
+                            queue.Enqueue(newItem);
+                        }
+                        else
+                        {
+                            queue = new();
+                            queue.Enqueue(newItem);
+                            m_keyToCommandQueue.Add(key, queue);
+                            startProcessing = true;
+                        }
+                    }
+                }
+
+                if (shutdownRequested)
+                {
+                    var shutdownWebhook = m_botSystem.CreateWebhookBuilder()
+                        .WithContent(ShutdownRequestedMessage);
+
+                    await context.EditResponseAsync(shutdownWebhook);
+                    return;
+                }
+
+                if (startProcessing)
+                {
+                    _ = ProcessQueueAsync(key);
                 }
             }
             catch (Exception e)
@@ -62,50 +99,80 @@ namespace Bot.Core.Interaction
         protected abstract TKey KeyFromContext(IBotInteractionContext context);
         protected abstract string GetFriendlyStringForKey(TKey key);
 
-        private void ProcessQueue(TKey key)
-        {
-            ProcessQueueAsync(key).ConfigureAwait(continueOnCapturedContext: true);
-        }
-
         private async Task ProcessQueueAsync(TKey key)
         {
-            if (m_keyToCommandQueue.TryGetValue(key, out var queue))
+            while (true)
             {
-                while (queue.Count > 0)
+                QueueItem? item = null;
+
+                lock (m_queueLock)
                 {
-                    var item = queue.Dequeue();
-                    try
+                    if (m_keyToCommandQueue.TryGetValue(key, out var queue))
                     {
-                        var result = await item.CommandFunc();
-
-                        string messageWithLogs = result.LogMessages.Count > 0 ? $"{string.Join('\n', result.LogMessages)}\n{result.Message}" : result.Message;
-
-                        var webhook = m_botSystem.CreateWebhookBuilder()
-                            .WithContent(messageWithLogs)
-                            .AddEmbeds(result.Embeds);
-
-                        if (result.IncludeComponents)
-                            foreach (var components in result.ComponentSets)
-                                webhook.AddComponents(components);
-                        await item.Context.EditResponseAsync(webhook);
+                        if (queue.Count > 0)
+                        {
+                            item = queue.Dequeue();
+                        }
+                        else
+                        {
+                            m_keyToCommandQueue.Remove(key);
+                        }
                     }
-                    catch (Exception e)
+
+                    if (m_shutdownRequested && !m_keyToCommandQueue.Any())
                     {
-                        await ExceptionReportingHelper.TrySendExceptionToMemberAsync($"Queue Process [{GetFriendlyStringForKey(KeyFromContext(item.Context))}]", item.Context.Member, e);
+                        m_readyToShutdown.TrySetResult();
                     }
                 }
-                m_keyToCommandQueue.Remove(key);
+
+                if (item is null)
+                {
+                    return;
+                }
+
+                try
+                {
+                    var result = await item.CommandFunc();
+
+                    string messageWithLogs = result.LogMessages.Count > 0
+                        ? $"{string.Join('\n', result.LogMessages)}\n{result.Message}"
+                        : result.Message;
+
+                    var webhook = m_botSystem.CreateWebhookBuilder()
+                        .WithContent(messageWithLogs)
+                        .AddEmbeds(result.Embeds);
+
+                    if (result.IncludeComponents)
+                    {
+                        foreach (var components in result.ComponentSets)
+                        {
+                            webhook.AddComponents(components);
+                        }
+                    }
+
+                    await item.Context.EditResponseAsync(webhook);
+                }
+                catch (Exception e)
+                {
+                    await ExceptionReportingHelper.TrySendExceptionToMemberAsync(
+                        $"Queue Process [{GetFriendlyStringForKey(KeyFromContext(item.Context))}]",
+                        item.Context.Member,
+                        e);
+                }
             }
-            if (m_shutdownRequested && !m_keyToCommandQueue.Any())
-                m_readyToShutdown.TrySetResult();
         }
 
         private void OnShutdownRequsted(object? sender, EventArgs e)
         {
-            m_shutdownRequested = true;
+            lock (m_queueLock)
+            {
+                m_shutdownRequested = true;
 
-            if (!m_keyToCommandQueue.Any())
-                m_readyToShutdown.TrySetResult();
+                if (!m_keyToCommandQueue.Any())
+                {
+                    m_readyToShutdown.TrySetResult();
+                }
+            }
 
             m_shutdownPreventionService.ShutdownRequested -= OnShutdownRequsted;
         }
@@ -114,6 +181,7 @@ namespace Bot.Core.Interaction
         {
             public IBotInteractionContext Context { get; }
             public Func<Task<InteractionResult>> CommandFunc { get; }
+
             public QueueItem(IBotInteractionContext context, Func<Task<InteractionResult>> commandFunc)
             {
                 Context = context;

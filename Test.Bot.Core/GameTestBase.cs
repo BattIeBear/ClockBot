@@ -230,6 +230,7 @@ namespace Test.Bot.Core
             member.Name = name;
             member.SetupGet(x => x.DisplayName).Returns(name);
             member.SetupGet(x => x.Roles).Returns(Array.Empty<IRole>());
+            member.Setup(x => x.SendMessageAsync(It.IsAny<string>())).ReturnsAsync(Moq.Mock.Of<IMessage>());
         }
 
         private void SetupRoleMock(Mock<IRole> roleMock, string roleName)

@@ -4,6 +4,7 @@ using Moq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Test.Bot.Base;
 using Xunit;
 
@@ -55,6 +56,11 @@ namespace Test.Bot.Core.Lookup
 
             m_mockOfficialUrlProvider.SetupGet(p => p.ScriptUrls).Returns(new[] { s1, s2 });
             m_mockOfficialUrlProvider.SetupGet(p => p.CharacterUrls).Returns(new[] { c1, c2 });
+
+            SetupDownload(s1, "scriptJson1");
+            SetupDownload(s2, "scriptJson2");
+            SetupDownload(c1, "charJson1");
+            SetupDownload(c2, "charJson2");
 
             var oc = new OfficialCharacterCache(GetServiceProvider());
 
@@ -120,6 +126,9 @@ namespace Test.Bot.Core.Lookup
 
             m_mockOfficialUrlProvider.SetupGet(p => p.ScriptUrls).Returns(new[] { "script" });
             m_mockOfficialUrlProvider.SetupGet(p => p.CharacterUrls).Returns(new[] { "char" });
+            
+            SetupDownload("script", "scriptJson");
+            SetupDownload("char", "charJson");
 
             var oc = new OfficialCharacterCache(GetServiceProvider());
 
@@ -155,6 +164,9 @@ namespace Test.Bot.Core.Lookup
 
             m_mockOfficialUrlProvider.SetupGet(p => p.ScriptUrls).Returns(new[] { "script" });
             m_mockOfficialUrlProvider.SetupGet(p => p.CharacterUrls).Returns(new[] { "char" });
+            
+            SetupDownload("script", "scriptJson");
+            SetupDownload("char", "charJson");
 
             var oc = new OfficialCharacterCache(GetServiceProvider());
 
@@ -194,6 +206,9 @@ namespace Test.Bot.Core.Lookup
 
             m_mockOfficialUrlProvider.SetupGet(p => p.ScriptUrls).Returns(new[] { "script" });
             m_mockOfficialUrlProvider.SetupGet(p => p.CharacterUrls).Returns(new[] { "char" });
+            
+            SetupDownload("script", "scriptJson");
+            SetupDownload("char", "charJson");
 
             var oc = new OfficialCharacterCache(GetServiceProvider());
 
@@ -211,6 +226,111 @@ namespace Test.Bot.Core.Lookup
 
             Assert.Equal(expectedResult1, result1);
             Assert.Equal(expectedResult2, result2);
+        }
+
+        [Fact]
+        public async Task OfficialCache_FailedDownload_DoesNotCacheAndRetries()
+        {
+            string scriptUrl = "script";
+            string characterUrl = "character";
+
+            m_mockOfficialUrlProvider.SetupGet(p => p.ScriptUrls).Returns(new[] { scriptUrl });
+            m_mockOfficialUrlProvider.SetupGet(p => p.CharacterUrls).Returns(new[] { characterUrl });
+
+            m_mockDownloader
+                .SetupSequence(d => d.DownloadStringAsync(scriptUrl))
+                .ReturnsAsync(new DownloadResult(null))
+                .ReturnsAsync(new DownloadResult("scriptJson"));
+
+            m_mockDownloader
+                .SetupSequence(d => d.DownloadStringAsync(characterUrl))
+                .ReturnsAsync(new DownloadResult(null))
+                .ReturnsAsync(new DownloadResult("characterJson"));
+
+            var expectedResult = new GetOfficialCharactersResult(
+                Enumerable.Empty<GetOfficialCharactersItem>(),
+                Enumerable.Empty<ScriptData>());
+
+            m_mockOfficialParser
+                .Setup(p => p.ParseOfficialData(
+                    It.IsAny<IEnumerable<string>>(),
+                    It.IsAny<IEnumerable<string>>(),
+                    It.IsAny<IEnumerable<string>>()))
+                .Returns(expectedResult);
+
+            var oc = new OfficialCharacterCache(GetServiceProvider());
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => oc.GetOfficialCharactersAsync());
+
+            m_mockOfficialParser.Verify(
+                p => p.ParseOfficialData(
+                    It.IsAny<IEnumerable<string>>(),
+                    It.IsAny<IEnumerable<string>>(),
+                    It.IsAny<IEnumerable<string>>()),
+                Times.Never);
+
+            var result = await oc.GetOfficialCharactersAsync();
+
+            Assert.Equal(expectedResult, result);
+
+            m_mockDownloader.Verify(d => d.DownloadStringAsync(scriptUrl), Times.Exactly(2));
+            m_mockDownloader.Verify(d => d.DownloadStringAsync(characterUrl), Times.Exactly(2));
+
+            m_mockOfficialParser.Verify(
+                p => p.ParseOfficialData(
+                    It.IsAny<IEnumerable<string>>(),
+                    It.IsAny<IEnumerable<string>>(),
+                    It.IsAny<IEnumerable<string>>()),
+                Times.Once);
+        }
+
+        [Fact]
+        public async Task OfficialCache_SimultaneousRequests_SharesRefresh()
+        {
+            string scriptUrl = "script";
+            string characterUrl = "character";
+
+            m_mockOfficialUrlProvider.SetupGet(p => p.ScriptUrls).Returns(new[] { scriptUrl });
+            m_mockOfficialUrlProvider.SetupGet(p => p.CharacterUrls).Returns(new[] { characterUrl });
+
+            var scriptDownload = new TaskCompletionSource<DownloadResult>(
+                TaskCreationOptions.RunContinuationsAsynchronously);
+
+            var characterDownload = new TaskCompletionSource<DownloadResult>(
+                TaskCreationOptions.RunContinuationsAsynchronously);
+
+            m_mockDownloader
+                .Setup(d => d.DownloadStringAsync(scriptUrl))
+                .Returns(scriptDownload.Task);
+
+            m_mockDownloader
+                .Setup(d => d.DownloadStringAsync(characterUrl))
+                .Returns(characterDownload.Task);
+
+            var oc = new OfficialCharacterCache(GetServiceProvider());
+
+            var firstRequest = oc.GetOfficialCharactersAsync();
+            var secondRequest = oc.GetOfficialCharactersAsync();
+
+            Assert.Same(firstRequest, secondRequest);
+
+            m_mockDownloader.Verify(d => d.DownloadStringAsync(scriptUrl), Times.Once);
+            m_mockDownloader.Verify(d => d.DownloadStringAsync(characterUrl), Times.Once);
+
+            scriptDownload.SetResult(new DownloadResult("scriptJson"));
+            characterDownload.SetResult(new DownloadResult("characterJson"));
+
+            var results = await Task.WhenAll(firstRequest, secondRequest);
+
+            Assert.Same(results[0], results[1]);
+
+            m_mockOfficialParser.Verify(
+                p => p.ParseOfficialData(
+                    It.IsAny<IEnumerable<string>>(),
+                    It.IsAny<IEnumerable<string>>(),
+                    It.IsAny<IEnumerable<string>>()),
+                Times.Once);
         }
 
         private void SetupDownload(string url, string data)

@@ -204,7 +204,7 @@ namespace Bot.DSharp
         }
 
         [Command("playercount")]
-        [Description("Show the player count chart for this town")]
+        [Description("Show the player count chart (for this town if you are in a game)")]
         public Task PlayerCountCommand(SlashCommandContext ctx)
         {
             return m_botSetup.PlayerCountAsync(new DSharpInteractionContext(ctx));

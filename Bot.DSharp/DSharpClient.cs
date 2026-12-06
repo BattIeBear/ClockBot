@@ -23,7 +23,6 @@ namespace Bot.DSharp
         private IDiscordClient? m_discord;
 
         public event EventHandler<EventArgs>? Connected;
-        public event EventHandler<Bot.Api.MessageCreatedEventArgs>? MessageCreated;
 
         public DSharpClient(IServiceProvider serviceProvider)
         {
@@ -47,7 +46,6 @@ namespace Bot.DSharp
                     Connected?.Invoke(this, EventArgs.Empty);
                     return Task.CompletedTask;
                 })
-                .HandleMessageCreated(OnMessageCreated)
                 .HandleComponentInteractionCreated(ComponentInteractionCreated)
                 .HandleModalSubmitted(ModalSubmitted));
 
@@ -115,18 +113,6 @@ namespace Bot.DSharp
 
             m_discord = m_discordFactory.CreateClient(m_builder);
             await m_discord.ConnectAsync();
-        }
-
-        private Task OnMessageCreated(DiscordClient sender, DSharpPlus.EventArgs.MessageCreatedEventArgs e)
-        {
-            if (!e.Author.IsBot)
-            {
-                MessageCreated?.Invoke(this, new Bot.Api.MessageCreatedEventArgs(
-                    new DSharpChannel(e.Channel),
-                    e.Message.Content));
-            }
-
-            return Task.CompletedTask;
         }
 
         public Task DisconnectAsync()

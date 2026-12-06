@@ -101,5 +101,142 @@ namespace Test.Bot.Core
             Villager3Mock.Verify(x => x.SendMessageAsync(It.IsAny<string>()), Times.Never);
         }
 
+        [Fact]
+        public async Task TestEvilMessage_PartialDelivery()
+        {
+            Villager2Mock
+                .Setup(x => x.SendMessageAsync(It.IsAny<string>()))
+                .ThrowsAsync(new InvalidOperationException("DM unavailable"));
+
+            BotMessaging bm = new(GetServiceProvider());
+
+            string result = await bm.SendEvilMessage(
+                Villager1Mock.Object,
+                new[] { Villager2Mock.Object, Villager3Mock.Object });
+
+            Assert.Contains("partially informed", result, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("2/3", result);
+
+            Villager1Mock.Verify(x => x.SendMessageAsync(It.IsAny<string>()), Times.Once);
+            Villager2Mock.Verify(x => x.SendMessageAsync(It.IsAny<string>()), Times.Once);
+            Villager3Mock.Verify(x => x.SendMessageAsync(It.IsAny<string>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task TestLunaticMessage_FailedDelivery()
+        {
+            Villager1Mock
+                .Setup(x => x.SendMessageAsync(It.IsAny<string>()))
+                .ThrowsAsync(new InvalidOperationException("DM unavailable"));
+
+            BotMessaging bm = new(GetServiceProvider());
+
+            string result = await bm.SendLunaticMessage(
+                Villager1Mock.Object,
+                new[] { Villager2Mock.Object, Villager3Mock.Object });
+
+            Assert.Contains("Unable to inform", result);
+            Assert.Contains("0/1", result);
+
+            Villager1Mock.Verify(x => x.SendMessageAsync(It.IsAny<string>()), Times.Once);
+            Villager2Mock.Verify(x => x.SendMessageAsync(It.IsAny<string>()), Times.Never);
+            Villager3Mock.Verify(x => x.SendMessageAsync(It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task TestLegionMessage_PartialDelivery()
+        {
+            Villager1Mock
+                .Setup(x => x.SendMessageAsync(It.IsAny<string>()))
+                .ThrowsAsync(new InvalidOperationException("DM unavailable"));
+
+            Villager3Mock
+                .Setup(x => x.SendMessageAsync(It.IsAny<string>()))
+                .ThrowsAsync(new InvalidOperationException("DM unavailable"));
+
+            BotMessaging bm = new(GetServiceProvider());
+
+            string result = await bm.SendLegionMessage(
+                new[] { Villager1Mock.Object, Villager2Mock.Object, Villager3Mock.Object });
+
+            Assert.Contains("partially informed", result, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("1/3", result);
+
+            Villager1Mock.Verify(x => x.SendMessageAsync(It.IsAny<string>()), Times.Once);
+            Villager2Mock.Verify(x => x.SendMessageAsync(It.IsAny<string>()), Times.Once);
+            Villager3Mock.Verify(x => x.SendMessageAsync(It.IsAny<string>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task TestMagicianMessage_PartialDelivery()
+        {
+            Villager2Mock
+                .Setup(x => x.SendMessageAsync(It.IsAny<string>()))
+                .ThrowsAsync(new InvalidOperationException("DM unavailable"));
+
+            BotMessaging bm = new(GetServiceProvider());
+
+            string result = await bm.SendMagicianMessage(
+                Villager1Mock.Object,
+                new[] { Villager2Mock.Object },
+                Villager3Mock.Object);
+
+            Assert.Contains("partially informed", result, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("1/2", result);
+
+            Villager1Mock.Verify(x => x.SendMessageAsync(It.IsAny<string>()), Times.Once);
+            Villager2Mock.Verify(x => x.SendMessageAsync(It.IsAny<string>()), Times.Once);
+            Villager3Mock.Verify(x => x.SendMessageAsync(It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task TestWhisperMessage_SuccessfulDelivery()
+        {
+            BotMessaging bm = new(GetServiceProvider());
+            string message = "Hello, this is a whisper.";
+
+            string result = await bm.SendWhisperMessage(
+                Villager1Mock.Object,
+                Villager2Mock.Object,
+                message);
+
+            Assert.Equal("Whisper successfully sent to Alice.", result);
+
+            Villager2Mock.Verify(
+                x => x.SendMessageAsync($"Bob says:\n{message}"),
+                Times.Once);
+
+            Villager1Mock.Verify(
+                x => x.SendMessageAsync(It.IsAny<string>()),
+                Times.Never);
+        }
+
+        [Fact]
+        public async Task TestWhisperMessage_FailedDelivery()
+        {
+            Villager2Mock
+                .Setup(x => x.SendMessageAsync(It.IsAny<string>()))
+                .ThrowsAsync(new InvalidOperationException("DM unavailable"));
+
+            BotMessaging bm = new(GetServiceProvider());
+            string message = "Hello, this is a whisper.";
+
+            string result = await bm.SendWhisperMessage(
+                Villager1Mock.Object,
+                Villager2Mock.Object,
+                message);
+
+            Assert.Equal(
+                "Unable to send a whisper to Alice. Their DMs may be unavailable.",
+                result);
+
+            Villager2Mock.Verify(
+                x => x.SendMessageAsync($"Bob says:\n{message}"),
+                Times.Once);
+
+            ProcessLoggerMock.Verify(
+                x => x.LogException(It.IsAny<Exception>(), "sending a whisper"),
+                Times.Once);
+        }
     }
 }

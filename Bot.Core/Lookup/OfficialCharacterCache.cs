@@ -14,8 +14,12 @@ namespace Bot.Core.Lookup
         private readonly IOfficialScriptParser m_scriptParser;
         private readonly IStringDownloader m_downloader;
 
+        private readonly object m_cacheLock = new object();
+
         private GetOfficialCharactersResult? m_lastResult;
         private DateTime m_lastResultTime = System.DateTime.MinValue;
+        private Task<GetOfficialCharactersResult>? m_refreshTask;
+        private long m_cacheVersion;
 
         public OfficialCharacterCache(IServiceProvider serviceProvider)
         {
@@ -26,63 +30,135 @@ namespace Bot.Core.Lookup
             serviceProvider.Inject(out m_downloader);
         }
 
-        public async Task<GetOfficialCharactersResult> GetOfficialCharactersAsync()
+        public Task<GetOfficialCharactersResult> GetOfficialCharactersAsync()
         {
             var now = DateTime.Now;
+            TaskCompletionSource<GetOfficialCharactersResult>? refreshCompletion;
+            long refreshVersion;
 
-            if (m_lastResult != null && m_lastResultTime > now - TimeSpan.FromDays(1))
+            lock (m_cacheLock)
             {
-                return m_lastResult;
+                if (m_lastResult != null && m_lastResultTime > now - TimeSpan.FromDays(1))
+                {
+                    return Task.FromResult(m_lastResult);
+                }
+
+                if (m_refreshTask != null)
+                {
+                    return m_refreshTask;
+                }
+
+                refreshCompletion = new TaskCompletionSource<GetOfficialCharactersResult>(
+                    TaskCreationOptions.RunContinuationsAsynchronously);
+
+                m_refreshTask = refreshCompletion.Task;
+                refreshVersion = m_cacheVersion;
             }
 
-            var scriptTasks = m_urlProvider.ScriptUrls
-                .Select(url => m_downloader.DownloadStringAsync(url))
-                .ToArray();
+            _ = RefreshCacheAsync(now, refreshVersion, refreshCompletion);
 
-            var characterUrls = m_urlProvider.CharacterUrls.ToArray();
-            var specialCharacterUrls = m_urlProvider.SpecialCharacterUrls.ToArray();
+            return refreshCompletion.Task;
+        }
 
-            var allCharacterUrls = characterUrls
-                .Concat(specialCharacterUrls)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToArray();
+        private async Task RefreshCacheAsync(
+            DateTime refreshTime,
+            long refreshVersion,
+            TaskCompletionSource<GetOfficialCharactersResult> completion)
+        {
+            try
+            {
+                var scriptUrls = m_urlProvider.ScriptUrls.ToArray();
+                var characterUrls = m_urlProvider.CharacterUrls.ToArray();
+                var specialCharacterUrls = m_urlProvider.SpecialCharacterUrls.ToArray();
 
-            var characterTasks = allCharacterUrls.ToDictionary(
-                url => url,
-                url => m_downloader.DownloadStringAsync(url),
-                StringComparer.OrdinalIgnoreCase);
+                var scriptTasks = scriptUrls
+                    .Select(url => m_downloader.DownloadStringAsync(url))
+                    .ToArray();
 
-            await Task.WhenAll(scriptTasks.Concat(characterTasks.Values).ToArray());
+                var allCharacterUrls = characterUrls
+                    .Concat(specialCharacterUrls)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
 
-            var validScripts = scriptTasks
-                .Select(task => task.Result.Data)
-                .Where(data => data != null)
-                .Select(data => data!);
+                var characterTasks = allCharacterUrls.ToDictionary(
+                    url => url,
+                    url => m_downloader.DownloadStringAsync(url),
+                    StringComparer.OrdinalIgnoreCase);
 
-            var downloadedCharacters = characterTasks.ToDictionary(
-                entry => entry.Key,
-                entry => entry.Value.Result.Data,
-                StringComparer.OrdinalIgnoreCase);
+                await Task.WhenAll(scriptTasks.Concat(characterTasks.Values).ToArray());
 
-            var validCharacters = characterUrls
-                .Select(url => downloadedCharacters[url])
-                .Where(data => data != null)
-                .Select(data => data!);
+                var failedUrls = scriptUrls
+                    .Where((url, index) => scriptTasks[index].Result.Data == null)
+                    .Concat(allCharacterUrls
+                        .Where(url => characterTasks[url].Result.Data == null))
+                    .ToArray();
 
-            var validSpecialCharacters = specialCharacterUrls
-                .Select(url => downloadedCharacters[url])
-                .Where(data => data != null)
-                .Select(data => data!);
+                if (failedUrls.Length > 0)
+                {
+                    throw new InvalidOperationException(
+                        $"Failed to download official character data from: {string.Join(", ", failedUrls)}");
+                }
 
-            m_lastResult = m_scriptParser.ParseOfficialData(validScripts, validCharacters, validSpecialCharacters);
-            m_lastResultTime = now;
+                var validScripts = scriptTasks
+                    .Select(task => task.Result.Data!)
+                    .ToArray();
 
-            return m_lastResult;
+                var downloadedCharacters = characterTasks.ToDictionary(
+                    entry => entry.Key,
+                    entry => entry.Value.Result.Data!,
+                    StringComparer.OrdinalIgnoreCase);
+
+                var validCharacters = characterUrls
+                    .Select(url => downloadedCharacters[url])
+                    .ToArray();
+
+                var validSpecialCharacters = specialCharacterUrls
+                    .Select(url => downloadedCharacters[url])
+                    .ToArray();
+
+                var result = m_scriptParser.ParseOfficialData(
+                    validScripts,
+                    validCharacters,
+                    validSpecialCharacters);
+
+                lock (m_cacheLock)
+                {
+                    if (m_cacheVersion == refreshVersion)
+                    {
+                        m_lastResult = result;
+                        m_lastResultTime = refreshTime;
+                    }
+
+                    if (m_refreshTask == completion.Task)
+                    {
+                        m_refreshTask = null;
+                    }
+                }
+
+                completion.TrySetResult(result);
+            }
+            catch (Exception ex)
+            {
+                lock (m_cacheLock)
+                {
+                    if (m_refreshTask == completion.Task)
+                    {
+                        m_refreshTask = null;
+                    }
+                }
+
+                completion.TrySetException(ex);
+            }
         }
 
         public void InvalidateCache()
         {
-            m_lastResult = null;
+            lock (m_cacheLock)
+            {
+                m_lastResult = null;
+                m_cacheVersion++;
+                m_refreshTask = null;
+            }
         }
     }
 }

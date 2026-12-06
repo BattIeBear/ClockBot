@@ -1,40 +1,31 @@
-# This is a basic workflow to help you get started with Actions
 
 name: Run C# tests
 
 on:
   push:
-    branches: [ main, release ]
+    branches: [ development, main, release ]
   pull_request:
-    branches: [ main, release ]
-
-  # Allows you to run this workflow manually from the Actions tab
+    branches: [ development, main, release ]
   workflow_dispatch:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        dotnet-version: [ '6.0.x' ]
 
-    steps:    
+    steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
         with:
-          submodules: recursive
-          
-      - name: Setup .NET Core SDK ${{ matrix.dotnet-version }}
-        uses: actions/setup-dotnet@v1.7.2
-        with:
-          dotnet-version: ${{ matrix.dotnet-version }}
-          
-      - name: Install dependencies
-        run: dotnet restore bot-on-the-clocktower.sln
-        
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
       - name: Build
-        run: dotnet build bot-on-the-clocktower.sln --configuration Release --no-restore
-        
-      - name: Test
-        run: dotnet test bot-on-the-clocktower.sln --no-restore --verbosity quiet
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test --configuration Release --no-build --verbosity normal

@@ -56,12 +56,29 @@ namespace Bot.Core
         private async Task ProcessQueueAsync(Queue<TownKey> towns)
         {
             if (m_queueProcessing)
+            {
                 return;
+            }
 
             m_queueProcessing = true;
-            await ProcessQueueInternalAsync(towns);
 
-            m_queueProcessing = false;
+            try
+            {
+                await ProcessQueueInternalAsync(towns);
+            }
+            catch (Exception ex)
+            {
+                Serilog.Log.Error(ex, "TownMaintenance: An error occurred while processing the town queue.");
+            }
+            finally
+            {
+                m_queueProcessing = false;
+
+                if (m_shutdownRequested)
+                {
+                    m_shutdownTcs.TrySetResult();
+                }
+            }
         }
 
         private async Task ProcessQueueInternalAsync(Queue<TownKey> towns)
@@ -78,7 +95,7 @@ namespace Bot.Core
 
         private async Task ProcessPartialTownQueueAsync(Queue<TownKey> towns)
         {
-            for (int i = 0; i< NUM_TOWNS_PER_CALLBACK && towns.Count > 0; ++i)
+            for (int i = 0; i < NUM_TOWNS_PER_CALLBACK && towns.Count > 0; ++i)
             {
                 var townKey = towns.Dequeue();
 
@@ -90,9 +107,9 @@ namespace Bot.Core
                     {
                         await task(townKey);
                     }
-                    catch (Exception)
+                    catch (Exception ex)
                     {
-                        // todo: something?
+                        Serilog.Log.Error(ex, "TownMaintenance: An error occurred while processing town {townKey}.", townKey);
                     }
                 }
             }

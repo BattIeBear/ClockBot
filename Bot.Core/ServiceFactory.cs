@@ -53,7 +53,6 @@ namespace Bot.Core
             sp.AddService<IBotSetup>(new BotSetup(sp));
             sp.AddService<IVersionProvider>(new VersionProvider(sp));
             sp.AddService<IAnnouncer>(new Announcer(sp));
-            sp.AddService<ILegacyCommandReminder>(new LegacyCommandReminder(sp));
             sp.AddService<IGhostTownCleanup>(new GhostTownCleanup(sp));
             return sp;
         }

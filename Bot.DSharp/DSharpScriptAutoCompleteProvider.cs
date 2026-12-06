@@ -28,7 +28,7 @@ namespace Bot.DSharp
                 context.Guild.Id,
                 context.UserInput ?? string.Empty);
 
-            return names.Select(name => new DiscordAutoCompleteChoice(name, name));
+            return names.Take(25).Select(name => new DiscordAutoCompleteChoice(name, name));
         }
     }
 }

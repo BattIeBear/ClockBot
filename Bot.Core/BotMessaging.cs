@@ -1,11 +1,9 @@
 ﻿using Bot.Api;
 using Bot.Api.Database;
 using Bot.Core.Interaction;
-using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 
 namespace Bot.Core
@@ -15,14 +13,14 @@ namespace Bot.Core
         private readonly ITownInteractionQueue m_townCommandQueue;
         private readonly ICommandMetricDatabase m_commandMetricsDatabase;
         private readonly IDateTime m_dateTime;
-        private readonly ILogger m_logger;
+        private readonly IProcessLoggerFactory m_processLoggerFactory;
 
         public BotMessaging(IServiceProvider services)
         {
             services.Inject(out m_townCommandQueue);
             services.Inject(out m_commandMetricsDatabase);
             services.Inject(out m_dateTime);
-            services.Inject(out m_logger);
+            services.Inject(out m_processLoggerFactory);
         }
 
         private const string DemonGreeting = "{0}: You are the **demon**. ";
@@ -34,7 +32,7 @@ namespace Bot.Core
             var greetMsg = string.Format(DemonGreeting, demon.DisplayName);
             var otherDemons = demons.Where(x => !x.Equals(demon)).Select(x => x.DisplayName);
             var otherDemonsMsg = otherDemons.Any()
-                ? string.Format(OtherDemons, string.Join(", ",otherDemons)) 
+                ? string.Format(OtherDemons, string.Join(", ", otherDemons))
                 : "";
             var minionsMsg = string.Format(MinionsList, string.Join(", ", minions.Select(x => x.DisplayName)));
 
@@ -49,95 +47,158 @@ namespace Bot.Core
         private static string BuildMinionMessage(IReadOnlyCollection<IMember> demons, IMember minion, IReadOnlyCollection<IMember> otherMinions)
         {
             var greetMsg = string.Format(MinionGreeting, minion.DisplayName);
-            var demonMsg = demons.Count > 1 
-                ? string.Format(MultiDemonList, string.Join(", ", demons.Select(x => x.DisplayName))) 
+            var demonMsg = demons.Count > 1
+                ? string.Format(MultiDemonList, string.Join(", ", demons.Select(x => x.DisplayName)))
                 : (demons.Count == 0 ? "" : string.Format(SingleDemonList, demons.Select(x => x.DisplayName).First()));
             var fellowMinionMsg = otherMinions.Count > 0
-                ? string.Format(FellowMinionsList, string.Join(", ", otherMinions.Select(m => m.DisplayName)))
+                ? string.Format(FellowMinionsList, string.Join(", ", otherMinions.Select(x => x.DisplayName)))
                 : "";
 
             return $"{greetMsg}{demonMsg}{fellowMinionMsg}";
         }
 
-        private static async Task SendDemonMessage(IReadOnlyCollection<IMember> demons, IReadOnlyCollection<IMember> minions, IProcessLogger _)
+        private async Task<(int Delivered, int Failed)> SendMessagesAsync(IEnumerable<(IMember Recipient, string Message)> deliveries, string context)
         {
-            foreach (var demon in demons)
-                await demon.SendMessageAsync(BuildDemonMessage(demons, demon, minions));
+            int delivered = 0;
+            int failed = 0;
+            IProcessLogger logger = m_processLoggerFactory.Create();
+
+            foreach (var delivery in deliveries)
+            {
+                try
+                {
+                    await delivery.Recipient.SendMessageAsync(delivery.Message);
+                    delivered++;
+                }
+                catch (Exception ex)
+                {
+                    failed++;
+                    logger.LogException(ex, $"Failed to send {context} message to {delivery.Recipient.DisplayName}");
+                }
+            }
+
+            return (delivered, failed);
         }
 
-        private static async Task SendMinionMessages(IReadOnlyCollection<IMember> demons, IReadOnlyCollection<IMember> minions, IProcessLogger _)
+        private static string GetDeliveryStatus(
+            string successMessage,
+            string teamName,
+            int delivered,
+            int total)
         {
-            foreach(var m in minions)
-                await m.SendMessageAsync(BuildMinionMessage(demons, m, minions.Where(x => !x.Equals(m)).ToList()));
+            if (delivered == total)
+            {
+                return successMessage;
+            }
+
+            if (delivered == 0)
+            {
+                return $"Unable to inform {teamName}. No messages were delivered (0/{total}).";
+            }
+
+            return $"{teamName} was only partially informed ({delivered}/{total} messages delivered).";
         }
 
         public async Task<string> SendEvilMessage(IMember demon, IReadOnlyCollection<IMember> minions)
         {
-            ProcessLogger logger = new(m_logger);
-            try
+            var deliveries = new List<(IMember Recipient, string Message)>
             {
-                await SendDemonMessage(new[] { demon }, minions, logger);
-                await SendMinionMessages(new[] { demon }, minions, logger);
-            }
-            catch(Exception ex)
+                (demon, BuildDemonMessage(new[] { demon }, demon, minions))
+            };
+
+            foreach (var minion in minions)
             {
-                logger.LogException(ex, "sending messages to the Evil team");
+                deliveries.Add((
+                    minion,
+                    BuildMinionMessage(
+                        new[] { demon },
+                        minion,
+                        minions.Where(x => !x.Equals(minion)).ToList())));
             }
 
-            return "The Evil team has been informed.";
+            var result = await SendMessagesAsync(deliveries, "Evil team");
+
+            return GetDeliveryStatus(
+                "The Evil team has been informed.",
+                "the Evil team",
+                result.Delivered,
+                result.Delivered + result.Failed);
         }
 
         public async Task<string> SendLegionMessage(IReadOnlyCollection<IMember> legions)
         {
-            ProcessLogger logger = new(m_logger);
-            try
-            {
-                await SendDemonMessage(legions, Enumerable.Empty<IMember>().ToList(), logger);
-            }
-            catch (Exception ex)
-            {
-                logger.LogException(ex, "sending message to the Lunatic");
-            }
+            var deliveries = legions
+                .Select(demon => (
+                    Recipient: demon,
+                    Message: BuildDemonMessage(legions, demon, Array.Empty<IMember>())))
+                .ToList();
 
-            return "Legion has been informed.";
+            var result = await SendMessagesAsync(deliveries, "Legion");
+
+            return GetDeliveryStatus(
+                "Legion has been informed.",
+                "Legion",
+                result.Delivered,
+                result.Delivered + result.Failed);
         }
 
         public async Task<string> SendLunaticMessage(IMember lunatic, IReadOnlyCollection<IMember> fakeMinions)
         {
-            ProcessLogger logger = new(m_logger);
-            try
+            var deliveries = new[]
             {
-                await SendDemonMessage(new[] { lunatic }, fakeMinions, logger);
-            }
-            catch(Exception ex)
-            {
-                logger.LogException(ex, "sending message to the Lunatic");
-            }
+                (
+                    Recipient: lunatic,
+                    Message: BuildDemonMessage(new[] { lunatic }, lunatic, fakeMinions)
+                )
+            };
 
-            return "The Lunatic has been informed.";
+            var result = await SendMessagesAsync(deliveries, "Lunatic");
+
+            return GetDeliveryStatus(
+                "The Lunatic has been informed.",
+                "the Lunatic",
+                result.Delivered,
+                result.Delivered + result.Failed);
         }
 
         public async Task<string> SendMagicianMessage(IMember demon, IReadOnlyCollection<IMember> minions, IMember magician)
         {
-            ProcessLogger logger = new(m_logger);
-            try
+            var fakeMinions = minions.ToList();
+            fakeMinions.Add(magician);
+
+            var demons = new[] { demon, magician };
+
+            var deliveries = new List<(IMember Recipient, string Message)>
             {
-                var fakeMinions = minions.ToList();
-                fakeMinions.Add(magician);
-                await SendDemonMessage(new[] { demon }, fakeMinions, logger);
-                await SendMinionMessages(new[] { demon, magician }, minions, logger);
-            }
-            catch(Exception ex)
+                (
+                    demon,
+                    BuildDemonMessage(new[] { demon }, demon, fakeMinions)
+                )
+            };
+
+            foreach (var minion in minions)
             {
-                logger.LogException(ex, "sending Magician messages");
+                deliveries.Add((
+                    minion,
+                    BuildMinionMessage(
+                        demons,
+                        minion,
+                        minions.Where(x => !x.Equals(minion)).ToList())));
             }
 
-            return "The Evil team has been informed, misleadingly.";
+            var result = await SendMessagesAsync(deliveries, "Magician");
+
+            return GetDeliveryStatus(
+                "The Evil team has been informed, misleadingly.",
+                "the Evil team",
+                result.Delivered,
+                result.Delivered + result.Failed);
         }
 
         public async Task<string> SendWhisperMessage(IMember sender, IMember recipient, string message)
         {
-            ProcessLogger logger = new(m_logger);
+            IProcessLogger logger = m_processLoggerFactory.Create();
+
             try
             {
                 await recipient.SendMessageAsync($"{sender.DisplayName} says:\n{message}");
@@ -156,9 +217,10 @@ namespace Bot.Core
             {
                 await m_commandMetricsDatabase.RecordCommand("evil", m_dateTime.Now);
 
-                string msg = (magician != null)
+                string msg = magician != null
                     ? await SendMagicianMessage(demon, minions, magician)
                     : await SendEvilMessage(demon, minions);
+
                 return InteractionResult.FromMessage(msg);
             });
         }

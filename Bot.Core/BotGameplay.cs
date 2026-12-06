@@ -85,10 +85,10 @@ namespace Bot.Core
             return success;
         }
 
-        private void TownCleanup_CleanupRequested(object? sender, TownCleanupRequestedArgs e)
+        private async Task TownCleanup_CleanupRequested(object? sender, TownCleanupRequestedArgs e)
         {
             var logger = new ProcessLogger(m_logger);
-            EndGameUnsafeAsync(e.TownKey, logger).ConfigureAwait(continueOnCapturedContext: true);
+            await EndGameUnsafeAsync(e.TownKey, logger);
         }
 
         private static async Task TagStorytellers(IGame game, IProcessLogger logger)
