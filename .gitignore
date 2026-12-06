@@ -5,9 +5,11 @@ mongodb.txt
 __pycache__/
 .vscode/
 package-lock.json
-*/bin/
-*/obj/
+**/bin/
+**/obj/
 vultr.txt
 secrets.txt
 
 Bot.Main/logs/
+
+mono_crash*
