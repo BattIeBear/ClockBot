@@ -94,6 +94,7 @@ namespace Bot.DSharp
             //    typeof(DSharpNextSessionSlashCommands)
             //};
 
+
             m_builder.UseCommands(
                 (serviceProvider, extension) =>
                 {
@@ -104,12 +105,20 @@ namespace Bot.DSharp
                             {
                                 UnconditionallyOverwriteCommands = true
                             }));
+
+                    extension.CommandErrored += (sender, args) =>
+                    {
+                        Console.WriteLine(args.Exception.ToString());
+                        return Task.CompletedTask;
+                    };
                 },
                 new CommandsConfiguration
                 {
                     RegisterDefaultCommandProcessors = false,
-                    DebugGuildId = m_deployType == "dev" ? DevGuildId : 0
+                    DebugGuildId = m_deployType == "dev" ? DevGuildId : 0,
+                    UseDefaultCommandErrorHandler = false
                 });
+
 
             m_discord = m_discordFactory.CreateClient(m_builder);
             await m_discord.ConnectAsync();
