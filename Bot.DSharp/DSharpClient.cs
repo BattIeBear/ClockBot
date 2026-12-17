@@ -7,6 +7,7 @@ using DSharpPlus.EventArgs;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Bot.DSharp
@@ -106,10 +107,45 @@ namespace Bot.DSharp
                                 UnconditionallyOverwriteCommands = true
                             }));
 
-                    extension.CommandErrored += (sender, args) =>
+                    //extension.CommandErrored += (sender, args) =>
+                    //{
+                    //    Console.WriteLine(args.Exception.ToString());
+                    //    return Task.CompletedTask;
+                    //};
+                    extension.CommandErrored += async (sender, args) =>
                     {
                         Console.WriteLine(args.Exception.ToString());
-                        return Task.CompletedTask;
+
+                        if (args.Exception is not DSharpPlus.Commands.Exceptions.CommandNotFoundException)
+                        {
+                            return;
+                        }
+
+                        if (args.Context is not DSharpPlus.Commands.Processors.SlashCommands.SlashCommandContext context)
+                        {
+                            return;
+                        }
+
+                        var processor = extension.GetProcessor<DSharpPlus.Commands.Processors.SlashCommands.SlashCommandProcessor>();
+                        var interaction = context.Interaction;
+
+                        var registeredIds = processor.ApplicationCommandMapping
+                            .Where(command => string.Equals(command.Value.Name, interaction.Data.Name, StringComparison.OrdinalIgnoreCase))
+                            .Select(command => command.Key.ToString())
+                            .ToArray();
+
+                        string registered = registeredIds.Length == 0 ? "(none)" : string.Join(", ", registeredIds);
+                        bool incomingIdRegistered = processor.ApplicationCommandMapping.ContainsKey(interaction.Data.Id);
+
+                        await context.RespondAsync(
+                            $"Application ID: {interaction.ApplicationId}\n" +
+                            $"Bot user ID: {context.Client.CurrentUser.Id}\n" +
+                            $"Command: {interaction.Data.Name}\n" +
+                            $"Incoming command ID: {interaction.Data.Id}\n" +
+                            $"Registered ID(s) for this name: {registered}\n" +
+                            $"Incoming ID exists in local mapping: {incomingIdRegistered}\n" +
+                            $"Total mapped commands: {processor.ApplicationCommandMapping.Count}",
+                            true);
                     };
                 },
                 new CommandsConfiguration
