@@ -25,7 +25,7 @@ namespace Bot.DSharp
             return m_nextSession.ShowNextAsync(new DSharpInteractionContext(ctx));
         }
 
-        [Command("next_updateschedule")]
+        [Command("_admin_updateschedule")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Update the date and time of the next session")]
         public Task UpdateScheduleCommand(
@@ -39,7 +39,7 @@ namespace Bot.DSharp
                 time);
         }
 
-        [Command("next_addstoryteller")]
+        [Command("_admin_addstorytellertoschedule")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Add or update a storyteller for the next session")]
         public async Task AddStorytellerCommand(
@@ -67,7 +67,7 @@ namespace Bot.DSharp
                 scriptName);
         }
 
-        [Command("next_removestoryteller")]
+        [Command("_admin_removestorytellerfromschedule")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Remove a storyteller from the next session")]
         public async Task RemoveStorytellerCommand(
@@ -85,7 +85,7 @@ namespace Bot.DSharp
                 user.Username);
         }
 
-        [Command("next_addplayer")]
+        [Command("_admin_addplayertoschedule")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Add a player for the next session")]
         public async Task AddPlayerCommand(
@@ -110,7 +110,7 @@ namespace Bot.DSharp
                 member.DisplayName);
         }
 
-        [Command("next_removeplayer")]
+        [Command("_admin_removeplayerfromschedule")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Remove a player from the next session")]
         public async Task RemovePlayerCommand(
@@ -128,7 +128,7 @@ namespace Bot.DSharp
                 user.Username);
         }
 
-        [Command("next_clear")]
+        [Command("_admin_clearschedule")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Clear the next session schedule, storytellers, and confirmed players")]
         public async Task ClearCommand(SlashCommandContext ctx)

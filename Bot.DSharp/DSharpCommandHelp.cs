@@ -120,7 +120,7 @@ namespace Bot.DSharp
             await SendHelpAsync(ctx, "ClockBot Commands", commands);
         }
 
-        [Command("helpclockbot_storyteller")]
+        [Command("_storyteller_helpclockbot")]
         [Description("List ClockBot commands available to Storytellers")]
         public async Task HelpStorytellerCommand(SlashCommandContext ctx)
         {
@@ -137,7 +137,7 @@ namespace Bot.DSharp
             await SendHelpAsync(ctx, "ClockBot Storyteller Commands", commands);
         }
 
-        [Command("helpclockbot_admin")]
+        [Command("_admin_helpclockbot")]
         [Description("List ClockBot commands available to Administrators")]
         [RequirePermissions(DiscordPermission.Administrator)]
         public async Task HelpAdministratorCommand(SlashCommandContext ctx)
@@ -156,7 +156,7 @@ namespace Bot.DSharp
             await SendHelpAsync(ctx, "ClockBot Administrator Commands", commands);
         }
 
-        [Command("helpclockbot_schedule")]
+        [Command("_admin_helpclockbot_schedule")]
         [Description("List ClockBot commands available for scheduling")]
         [RequirePermissions(DiscordPermission.Administrator)]
         public async Task HelpAdministratorCommandSchedule(SlashCommandContext ctx)

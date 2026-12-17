@@ -18,7 +18,7 @@ namespace Bot.DSharp
         }
 
         [BotCommandAccess(BotCommandAccess.Storyteller)]
-        [Command("evil")]
+        [Command("_storyteller_evil")]
         [Description("Send a message informing the evil team of each other")]
         public async Task EvilCommand(
             SlashCommandContext ctx,
@@ -47,7 +47,7 @@ namespace Bot.DSharp
         }
 
         [BotCommandAccess(BotCommandAccess.Storyteller)]
-        [Command("lunatic")]
+        [Command("_storyteller_lunatic")]
         [Description("Send a message to the Lunatic that *looks* like they're the demon")]
         public async Task LunaticCommand(
             SlashCommandContext ctx,
@@ -74,7 +74,7 @@ namespace Bot.DSharp
         }
 
         [BotCommandAccess(BotCommandAccess.Storyteller)]
-        [Command("whisper")]
+        [Command("_storyteller_whisper")]
         [Description("Privately send a message to a player")]
         public async Task WhisperCommand(
             SlashCommandContext ctx,

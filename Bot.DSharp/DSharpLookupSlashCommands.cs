@@ -28,7 +28,7 @@ namespace Bot.DSharp
             return m_botLookup.LookupAsync(new DSharpInteractionContext(ctx), lookupString);
         }
 
-        [Command("addscript")]
+        [Command("_admin_addscript")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Register a custom Blood on the Clocktower script")]
         public async Task AddScriptCommand(
