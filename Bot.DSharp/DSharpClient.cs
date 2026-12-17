@@ -128,6 +128,16 @@ namespace Bot.DSharp
 
                         var processor = extension.GetProcessor<DSharpPlus.Commands.Processors.SlashCommands.SlashCommandProcessor>();
                         var interaction = context.Interaction;
+                        var guild = await context.Client.GetGuildAsync(DevGuildId);
+                        var guildCommands = await guild.GetApplicationCommandsAsync();
+
+                        bool incomingCommandIsGuildScoped = guildCommands.Any(command => command.Id == interaction.Data.Id);
+
+                        if (incomingCommandIsGuildScoped)
+                        {
+                            await guild.BulkOverwriteApplicationCommandsAsync(
+                                Array.Empty<DSharpPlus.Entities.DiscordApplicationCommand>());
+                        }
 
                         var registeredIds = processor.ApplicationCommandMapping
                             .Where(command => string.Equals(command.Value.Name, interaction.Data.Name, StringComparison.OrdinalIgnoreCase))
@@ -144,7 +154,8 @@ namespace Bot.DSharp
                             $"Incoming command ID: {interaction.Data.Id}\n" +
                             $"Registered ID(s) for this name: {registered}\n" +
                             $"Incoming ID exists in local mapping: {incomingIdRegistered}\n" +
-                            $"Total mapped commands: {processor.ApplicationCommandMapping.Count}",
+                            $"Total mapped commands: {processor.ApplicationCommandMapping.Count}" +
+                            $"Incoming ID was guild-scoped: {incomingCommandIsGuildScoped}\n",
                             true);
                     };
                 },
