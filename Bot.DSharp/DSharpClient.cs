@@ -154,7 +154,7 @@ namespace Bot.DSharp
                             $"Incoming command ID: {interaction.Data.Id}\n" +
                             $"Registered ID(s) for this name: {registered}\n" +
                             $"Incoming ID exists in local mapping: {incomingIdRegistered}\n" +
-                            $"Total mapped commands: {processor.ApplicationCommandMapping.Count}" +
+                            $"Total mapped commands: {processor.ApplicationCommandMapping.Count}\n" +
                             $"Incoming ID was guild-scoped: {incomingCommandIsGuildScoped}\n",
                             true);
                     };
