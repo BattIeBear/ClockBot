@@ -47,7 +47,8 @@ namespace Bot.DSharp
             typeof(DSharpMiscSlashCommands),
             typeof(DSharpSetupSlashCommands),
             typeof(DSharpNextSessionSlashCommands),
-            typeof(DSharpHelpSlashCommands)
+            typeof(DSharpHelpSlashCommands),
+            typeof(DSharpGameRecordSlashCommands),
         };
 
         public static IReadOnlyList<BotCommandHelpEntry> GetHelpCommands()

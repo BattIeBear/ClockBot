@@ -83,6 +83,7 @@ namespace Bot.DSharp
                 services.AddSingleton((IAnnouncer)botServices.GetService(typeof(IAnnouncer))!);
                 services.AddSingleton((ITownDatabase)botServices.GetService(typeof(ITownDatabase))!);
                 services.AddSingleton((INextSessionDatabase)botServices.GetService(typeof(INextSessionDatabase))!);
+                services.AddSingleton((IGameRecordDatabase)botServices.GetService(typeof(IGameRecordDatabase))!);
             });
 
             //var commandTypes = new[]

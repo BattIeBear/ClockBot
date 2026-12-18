@@ -117,6 +117,9 @@ namespace Test.Bot.Database
             var mockCommandMetricDbFactory = RegisterMock(new Mock<ICommandMetricDatabaseFactory>(MockBehavior.Strict));
             var mockNextSessionDbFactory = RegisterMock(new Mock<INextSessionDatabaseFactory>(MockBehavior.Strict));
 
+            var mockGameRecordDb = new Mock<IGameRecordDatabase>(MockBehavior.Strict);
+            var mockGameRecordDbFactory = RegisterMock(new Mock<IGameRecordDatabaseFactory>(MockBehavior.Strict));
+
             mockGameActivityDbFactory.Setup(gadbf => gadbf.CreateGameActivityDatabase(It.Is<IMongoDatabase>(md => md == mockDatabase.Object))).Returns(mockGameActivityDb.Object);
             mockLookupRoleDbFactory.Setup(lrdbf => lrdbf.CreateLookupRoleDatabase(It.Is<IMongoDatabase>(md => md == mockDatabase.Object))).Returns(mockLookupRoleDb.Object);
             mockAnnouncementDbFactory.Setup(adbf => adbf.CreateAnnouncementDatabase(It.Is<IMongoDatabase>(md => md == mockDatabase.Object))).Returns(mockAnnouncementDb.Object);
@@ -127,6 +130,9 @@ namespace Test.Bot.Database
 
             mockTownLookupFactory.Setup(tlf => tlf.CreateTownLookup(It.Is<IMongoDatabase>(md => md == mockDatabase.Object))).Returns(mockTownLookup.Object);
 
+            mockGameRecordDbFactory.Setup(f => f.CreateGameRecordDatabase(It.Is<IMongoDatabase>(md => md == mockDatabase.Object))).Returns(mockGameRecordDb.Object);
+            mockGameRecordDb.Setup(db => db.InitializeAsync()).Returns(Task.CompletedTask);
+
             DatabaseFactory db = new(GetServiceProvider());
 
             var result = await db.CreateDatabaseServicesAsync(mockDatabase.Object);
@@ -134,6 +140,7 @@ namespace Test.Bot.Database
             mockTownLookupFactory.Verify(tlf => tlf.CreateTownLookup(It.Is<IMongoDatabase>(md => md == mockDatabase.Object)), Times.Once);
             mockNextSessionDbFactory.Verify(f => f.CreateNextSessionDatabase(It.Is<IMongoDatabase>(md => md == mockDatabase.Object)), Times.Once);
             mockGameMetricDb.Verify(gmdb => gmdb.InitializeAsync(), Times.Once);
+            mockGameRecordDb.Verify(db => db.InitializeAsync(), Times.Once);
             Assert.Equal(mockTownLookup.Object, result.GetService<ITownDatabase>());
         }
     }

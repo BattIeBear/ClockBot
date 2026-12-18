@@ -19,6 +19,7 @@ namespace Bot.Database
         private readonly IGameMetricDatabaseFactory m_gameMetricDatabaseFactory;
         private readonly ICommandMetricDatabaseFactory m_commandMetricDatabaseFactory;
         private readonly INextSessionDatabaseFactory m_nextSessionDatabaseFactory;
+        private readonly IGameRecordDatabaseFactory m_gameRecordDatabaseFactory;
 
         public const string MongoConnectEnvironmentVar = "MONGO_CONNECT";
         public const string MongoDbEnvironmentVar = "MONGO_DB";
@@ -40,6 +41,7 @@ namespace Bot.Database
             serviceProvider.Inject(out m_gameMetricDatabaseFactory);
             serviceProvider.Inject(out m_commandMetricDatabaseFactory);
             serviceProvider.Inject(out m_nextSessionDatabaseFactory);
+            serviceProvider.Inject(out m_gameRecordDatabaseFactory);
         }
 
         // TODO: This connect call should probably call out to a smaller class or two that handle this, via an interface, so we can
@@ -84,6 +86,10 @@ namespace Bot.Database
             var gameMetricDatabase = m_gameMetricDatabaseFactory.CreateGameMetricDatabase(mongoDatabase);
             await gameMetricDatabase.InitializeAsync();
             childSp.AddService(gameMetricDatabase);
+
+            var gameRecordDatabase = m_gameRecordDatabaseFactory.CreateGameRecordDatabase(mongoDatabase);
+            await gameRecordDatabase.InitializeAsync();
+            childSp.AddService(gameRecordDatabase);
 
             childSp.AddService(m_commandMetricDatabaseFactory.CreateCommandMetricDatabase(mongoDatabase));
             childSp.AddService(m_nextSessionDatabaseFactory.CreateNextSessionDatabase(mongoDatabase));
