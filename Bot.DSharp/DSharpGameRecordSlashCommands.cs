@@ -82,9 +82,9 @@ namespace Bot.DSharp
             SlashCommandContext ctx,
             [Description("Game date in MM/DD/YYYY format")] string date,
             [Description("Game number for that date")] int gameInt,
-            [Description("Whether Good won")] bool goodwin,
-            [Description("Comma-separated names of Good players")] string goodplayers,
-            [Description("Comma-separated names of Evil players")] string evilplayers,
+            [Description("Whether Good won")] bool goodWin,
+            [Description("Comma-separated names of Good players")] string goodPlayers,
+            [Description("Comma-separated names of Evil players")] string evilPlayers,
             [Description("Special win conditions, separated by commas; leave blank if none")] string specialWinConditions,
             [Description("Whether a Storyteller mistake affected the result")] bool storytellerMistake)
         {
@@ -98,7 +98,7 @@ namespace Bot.DSharp
                 return;
             }
 
-            var parsed = await TryParseRecordInput(ctx, date, gameInt, goodplayers, evilplayers);
+            var parsed = await TryParseRecordInput(ctx, date, gameInt, goodPlayers, evilPlayers);
 
             if (parsed is null)
             {
@@ -109,7 +109,7 @@ namespace Bot.DSharp
                 ctx.Guild.Id,
                 parsed.Date,
                 gameInt,
-                goodwin,
+                goodWin,
                 parsed.GoodNames,
                 parsed.EvilNames,
                 NormalizeSpecialConditions(specialWinConditions),
@@ -221,25 +221,21 @@ namespace Bot.DSharp
 
             var output = new StringBuilder();
 
-            output.AppendLine("**Game Record**");
             output.AppendLine($"Games Played: **{orderedRecords.Count}**");
             output.AppendLine($"Good Wins: **{goodWins}**");
             output.AppendLine($"Evil Wins: **{evilWins}**");
             output.AppendLine();
 
-            output.AppendLine("**Highest Current Winstreak**");
+            output.AppendLine("**Highest Current Winstreak:**");
 
             if (highestStreak == 0)
             {
-                output.AppendLine("No current winstreaks.");
+                output.Append(" None");
             }
             else
             {
-                output.AppendLine($"Consecutive Wins: **{highestStreak}** ({string.Join(", ", streakLeaders)})");
+                output.Append($"**{highestStreak}** ({string.Join(", ", streakLeaders)})");
             }
-
-            output.AppendLine();
-            output.AppendLine($"Wins by Storyteller Mistake: **{storytellerMistakeWins}**");
 
             if (specialConditionCounts.Count > 0)
             {
@@ -252,6 +248,8 @@ namespace Bot.DSharp
                 }
             }
 
+            output.AppendLine();
+            output.AppendLine($"Wins by Storyteller Mistake: **{storytellerMistakeWins}**");
             await ctx.RespondAsync(output.ToString());
         }
 
