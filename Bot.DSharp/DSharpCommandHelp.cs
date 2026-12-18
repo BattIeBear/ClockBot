@@ -151,7 +151,7 @@ namespace Bot.DSharp
                 .Where(command =>
                     (command.Access == BotCommandAccess.Administrator ||
                     command.Access == BotCommandAccess.StorytellerOrAdministrator) && 
-                    command.Name.Contains("next") == false);
+                    (command.Name.Contains("next") || command.Name.Contains("schedule")) == false);
 
             await SendHelpAsync(ctx, "ClockBot Administrator Commands", commands);
         }
@@ -170,7 +170,7 @@ namespace Bot.DSharp
                 .Where(command =>
                     (command.Access == BotCommandAccess.Administrator ||
                     command.Access == BotCommandAccess.StorytellerOrAdministrator) &&
-                    command.Name.Contains("next") == true);
+                    (command.Name.Contains("next") || command.Name.Contains("schedule")) == true);
 
             await SendHelpAsync(ctx, "ClockBot Administrator Commands", commands);
         }

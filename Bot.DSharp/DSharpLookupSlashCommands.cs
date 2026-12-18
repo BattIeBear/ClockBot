@@ -47,7 +47,7 @@ namespace Bot.DSharp
                 link);
         }
 
-        [Command("removescript")]
+        [Command("_admin_removescript")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Remove a custom script from this server")]
         public async Task RemoveScriptCommand(
