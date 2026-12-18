@@ -120,7 +120,7 @@ namespace Bot.DSharp
             await SendHelpAsync(ctx, "ClockBot Commands", commands);
         }
 
-        [Command("_storyteller_helpclockbot")]
+        //[Command("_storyteller_helpclockbot")]
         [Description("List ClockBot commands available to Storytellers")]
         public async Task HelpStorytellerCommand(SlashCommandContext ctx)
         {

@@ -17,8 +17,8 @@ namespace Bot.DSharp
             m_botMessaging = botMessaging;
         }
 
-        [BotCommandAccess(BotCommandAccess.Storyteller)]
-        [Command("_storyteller_evil")]
+        //[BotCommandAccess(BotCommandAccess.Storyteller)]
+        //[Command("_storyteller_evil")]
         [Description("Send a message informing the evil team of each other")]
         public async Task EvilCommand(
             SlashCommandContext ctx,
@@ -46,8 +46,8 @@ namespace Bot.DSharp
                 magician == null ? null : new DSharpMember((DiscordMember)magician));
         }
 
-        [BotCommandAccess(BotCommandAccess.Storyteller)]
-        [Command("_storyteller_lunatic")]
+        //[BotCommandAccess(BotCommandAccess.Storyteller)]
+        //[Command("_storyteller_lunatic")]
         [Description("Send a message to the Lunatic that *looks* like they're the demon")]
         public async Task LunaticCommand(
             SlashCommandContext ctx,
@@ -73,8 +73,8 @@ namespace Bot.DSharp
                     .ToList());
         }
 
-        [BotCommandAccess(BotCommandAccess.Storyteller)]
-        [Command("_storyteller_whisper")]
+        //[BotCommandAccess(BotCommandAccess.Storyteller)]
+        //[Command("_storyteller_whisper")]
         [Description("Privately send a message to a player")]
         public async Task WhisperCommand(
             SlashCommandContext ctx,

@@ -20,7 +20,7 @@ namespace Bot.DSharp
             m_botSetup = botSetup;
         }
 
-        [Command("_admin_createtown")]
+        //[Command("_admin_createtown")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Create a new Town on this server")]
         public async Task CreateTownCommand(SlashCommandContext ctx,
@@ -40,8 +40,8 @@ namespace Bot.DSharp
             await m_botSetup.CreateTownAsync(new DSharpInteractionContext(ctx), townName, wrappedPlayerRole, wrappedStRole, useNight);
         }
 
-        [BotCommandAccess(BotCommandAccess.StorytellerOrAdministrator)]
-        [Command("towninfo")]
+        //[BotCommandAccess(BotCommandAccess.StorytellerOrAdministrator)]
+        //[Command("towninfo")]
         [Description("Get info about any town registered for this server and channel")]
         public async Task TownInfoCommand(SlashCommandContext ctx)
         {
@@ -53,7 +53,7 @@ namespace Bot.DSharp
             await m_botSetup.TownInfoAsync(new DSharpInteractionContext(ctx));
         }
 
-        [Command("_admin_destroytown")]
+        //[Command("_admin_destroytown")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Destroy any channels and roles created by /createtown for the town with the given name")]
         public async Task DestroyTownCommand(SlashCommandContext ctx,
@@ -67,7 +67,7 @@ namespace Bot.DSharp
             await m_botSetup.DestroyTownAsync(new DSharpInteractionContext(ctx), townName);
         }
 
-        [Command("_admin_modifytown")]
+        //[Command("_admin_modifytown")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Modify one of the optional details of a town")]
         public async Task ModifyTownCommand(SlashCommandContext ctx,
@@ -103,7 +103,7 @@ namespace Bot.DSharp
             await m_botSetup.ModifyTownAsync(new DSharpInteractionContext(ctx), chatChanWrapped, nightCatWrapped);
         }
 
-        [Command("_admin_addtown")]
+        //[Command("_admin_addtown")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Add a new town composed of existing channels and roles on this server")]
         public async Task AddTownCommand(SlashCommandContext ctx,
@@ -181,7 +181,7 @@ namespace Bot.DSharp
             await m_botSetup.AddTownAsync(new DSharpInteractionContext(ctx), controlChan, townChan, dayCat, nightCat, stRoleWrapped, villagerRoleWrapped, chatChan);
         }
 
-        [Command("_admin_removetown")]
+        //[Command("_admin_removetown")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Unregister a town on this server without deleting any channels or roles")]
         public async Task RemoveTownCommand(SlashCommandContext ctx,
