@@ -29,7 +29,7 @@ namespace Bot.DSharp
         }
 
         [Command("_admin_addscript")]
-        [RequirePermissions(DiscordPermission.Administrator)]
+        [RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         [Description("Register a custom Blood on the Clocktower script")]
         public async Task AddScriptCommand(
             SlashCommandContext ctx,
@@ -48,7 +48,7 @@ namespace Bot.DSharp
         }
 
         [Command("_admin_removescript")]
-        [RequirePermissions(DiscordPermission.Administrator)]
+        [RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         [Description("Remove a custom script from this server")]
         public async Task RemoveScriptCommand(
             SlashCommandContext ctx,

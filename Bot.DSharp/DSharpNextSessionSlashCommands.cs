@@ -26,7 +26,7 @@ namespace Bot.DSharp
         }
 
         [Command("_admin_updateschedule")]
-        [RequirePermissions(DiscordPermission.Administrator)]
+        [RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         [Description("Update the date and time of the next session")]
         public Task UpdateScheduleCommand(
             SlashCommandContext ctx,
@@ -40,7 +40,7 @@ namespace Bot.DSharp
         }
 
         [Command("_admin_addstoryteller")]
-        [RequirePermissions(DiscordPermission.Administrator)]
+        [RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         [Description("Add or update a storyteller for the next session")]
         public async Task AddStorytellerCommand(
             SlashCommandContext ctx,
@@ -68,7 +68,7 @@ namespace Bot.DSharp
         }
 
         [Command("_admin_removestoryteller")]
-        [RequirePermissions(DiscordPermission.Administrator)]
+        [RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         [Description("Remove a storyteller from the next session")]
         public async Task RemoveStorytellerCommand(
             SlashCommandContext ctx,
@@ -86,7 +86,7 @@ namespace Bot.DSharp
         }
 
         [Command("_admin_addplayer")]
-        [RequirePermissions(DiscordPermission.Administrator)]
+        [RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         [Description("Add a player for the next session")]
         public async Task AddPlayerCommand(
             SlashCommandContext ctx,
@@ -111,7 +111,7 @@ namespace Bot.DSharp
         }
 
         [Command("_admin_removeplayer")]
-        [RequirePermissions(DiscordPermission.Administrator)]
+        [RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         [Description("Remove a player from the next session")]
         public async Task RemovePlayerCommand(
             SlashCommandContext ctx,
@@ -129,7 +129,7 @@ namespace Bot.DSharp
         }
 
         [Command("_admin_clearschedule")]
-        [RequirePermissions(DiscordPermission.Administrator)]
+        [RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         [Description("Clear the next session schedule, storytellers, and confirmed players")]
         public async Task ClearCommand(SlashCommandContext ctx)
         {

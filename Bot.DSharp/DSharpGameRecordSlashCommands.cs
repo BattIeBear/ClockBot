@@ -24,7 +24,7 @@ namespace Bot.DSharp
         }
 
         [Command("_admin_addnewrecord")]
-        [RequirePermissions(DiscordPermission.Administrator)]
+        [RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         [Description("Add a completed game to the game record")]
         public async Task AddNewRecordCommand(
     SlashCommandContext ctx,
@@ -73,7 +73,7 @@ namespace Bot.DSharp
         }
 
         [Command("_admin_adjustrecord")]
-        [RequirePermissions(DiscordPermission.Administrator)]
+        [RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         [Description("Adjust an existing game record")]
         public async Task AdjustRecordCommand(
             SlashCommandContext ctx,
@@ -122,7 +122,7 @@ namespace Bot.DSharp
         }
 
         [Command("_admin_removerecord")]
-        [RequirePermissions(DiscordPermission.Administrator)]
+        [RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         [Description("Remove a game record")]
         public async Task RemoveRecordCommand(
             SlashCommandContext ctx,

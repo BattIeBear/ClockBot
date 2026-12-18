@@ -104,7 +104,7 @@ namespace Bot.DSharp
         }
 
         //[Command("_admin_setstorytellers")]
-        [RequirePermissions(DiscordPermission.Administrator)]
+        [RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         [Description("Explicitly list which users should be Storytellers")]
         public async Task StorytellersCommand(
             SlashCommandContext ctx,

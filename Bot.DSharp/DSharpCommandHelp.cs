@@ -140,7 +140,7 @@ namespace Bot.DSharp
 
         [Command("_admin_helpclockbot")]
         [Description("List ClockBot commands available to Administrators")]
-        [RequirePermissions(DiscordPermission.Administrator)]
+        [RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         public async Task HelpAdministratorCommand(SlashCommandContext ctx)
         {
             if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx))
@@ -159,7 +159,7 @@ namespace Bot.DSharp
 
         [Command("_admin_helpclockbot_schedule")]
         [Description("List ClockBot commands available for scheduling")]
-        [RequirePermissions(DiscordPermission.Administrator)]
+        [RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         public async Task HelpAdministratorCommandSchedule(SlashCommandContext ctx)
         {
             if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx))

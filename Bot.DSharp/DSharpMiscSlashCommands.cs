@@ -18,7 +18,7 @@ namespace Bot.DSharp
         }
 
         //[Command("_admin_announce")]
-        //[RequirePermissions(DiscordPermission.Administrator)]
+        //[RequirePermissions(new DiscordPermission[] { }, new DiscordPermission[] { DiscordPermission.Administrator })]
         [Description("Set whether this server wants to hear new version announcements")]
         public async Task AnnounceCommand(
             SlashCommandContext ctx,
