@@ -216,7 +216,7 @@ namespace Bot.DSharp
 
             var output = new StringBuilder();
 
-            output.AppendLine($"Games Played: **{orderedRecords.Count}**");
+            //output.AppendLine($"Games Played: **{orderedRecords.Count}**");
             output.AppendLine($"Good Wins: **{goodWins}**");
             output.AppendLine($"Evil Wins: **{evilWins}**");
 
@@ -232,11 +232,11 @@ namespace Bot.DSharp
             if (specialConditionCounts.Count > 0)
             {
                 output.AppendLine();
-                output.AppendLine("**Special Win Conditions**");
+                //output.AppendLine("**Special Win Conditions**");
 
                 foreach (var condition in specialConditionCounts.OrderBy(item => item.Key, StringComparer.OrdinalIgnoreCase))
                 {
-                    output.AppendLine($"{condition.Key}: **{condition.Value}**");
+                    output.AppendLine($"{condition.Key} Wins: **{condition.Value}**");
                 }
             }
 
