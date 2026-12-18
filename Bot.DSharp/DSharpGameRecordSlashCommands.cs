@@ -1,4 +1,5 @@
 ﻿
+using Bot.Api;
 using Bot.Api.Database;
 using DSharpPlus.Commands;
 using DSharpPlus.Commands.ContextChecks;
@@ -36,17 +37,15 @@ namespace Bot.DSharp
             [Description("Whether a Storyteller mistake affected the result")] bool storytellerMistake,
             [Description("Optional special win conditions, separated by commas")] string? specialWinConditions = null)
         {
-            if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx))
+            if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx) || ctx.Guild is null)
             {
                 return;
             }
 
-            if (ctx.Guild is null)
-            {
-                return;
-            }
+            var interaction = new DSharpInteractionContext(ctx);
+            await interaction.DeferInteractionResponse();
 
-            var parsed = await TryParseRecordInput(ctx, gameDate, gameInt, goodPlayers, evilPlayers);
+            var parsed = await TryParseRecordInput(interaction, gameDate, gameInt, goodPlayers, evilPlayers);
 
             if (parsed is null)
             {
@@ -67,13 +66,11 @@ namespace Bot.DSharp
 
             if (!added)
             {
-                await ctx.RespondAsync(
-                    "A game record already exists for that date and game number. Use `/_admin_adjustrecord` to change it.",
-                    true);
+                await interaction.EditResponseAsync(new DSharpWebhookBuilder(new DiscordWebhookBuilder()).WithContent("A game record already exists for that date and game number. Use `/_admin_adjustrecord` to change it."));
                 return;
             }
 
-            await ctx.RespondAsync("Game record added.", true);
+            await interaction.EditResponseAsync(new DSharpWebhookBuilder(new DiscordWebhookBuilder()).WithContent("Game record added."));
         }
 
         [Command("_admin_adjustrecord")]
@@ -89,17 +86,15 @@ namespace Bot.DSharp
             [Description("Whether a Storyteller mistake affected the result")] bool storytellerMistake,
             [Description("Optional special win conditions, separated by commas")] string? specialWinConditions = null)
         {
-            if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx))
+            if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx) || ctx.Guild is null)
             {
                 return;
             }
 
-            if (ctx.Guild is null)
-            {
-                return;
-            }
+            var interaction = new DSharpInteractionContext(ctx);
+            await interaction.DeferInteractionResponse();
 
-            var parsed = await TryParseRecordInput(ctx, gameDate, gameInt, goodPlayers, evilPlayers);
+            var parsed = await TryParseRecordInput(interaction, gameDate, gameInt, goodPlayers, evilPlayers);
 
             if (parsed is null)
             {
@@ -120,11 +115,11 @@ namespace Bot.DSharp
 
             if (!adjusted)
             {
-                await ctx.RespondAsync("No game record exists for that date and game number.", true);
+                await interaction.EditResponseAsync(new DSharpWebhookBuilder(new DiscordWebhookBuilder()).WithContent("No game record exists for that date and game number."));
                 return;
             }
 
-            await ctx.RespondAsync("Game record updated.", true);
+            await interaction.EditResponseAsync(new DSharpWebhookBuilder(new DiscordWebhookBuilder()).WithContent("Game record updated."));
         }
 
         [Command("_admin_removerecord")]
@@ -135,25 +130,23 @@ namespace Bot.DSharp
             [Description("Game date in MM/DD/YYYY or MM/DD/YY format")] string gameDate,
             [Description("Game number for that date")] int gameInt)
         {
-            if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx))
+            if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx) || ctx.Guild is null)
             {
                 return;
             }
 
-            if (ctx.Guild is null)
-            {
-                return;
-            }
+            var interaction = new DSharpInteractionContext(ctx);
+            await interaction.DeferInteractionResponse();
 
             if (!TryParseDate(gameDate, out var parsedDate))
             {
-                await ctx.RespondAsync("Invalid date. Use **MM/DD/YYYY** or **MM/DD/YY**.", true);
+                await interaction.EditResponseAsync(new DSharpWebhookBuilder(new DiscordWebhookBuilder()).WithContent("Invalid date. Use **MM/DD/YYYY** or **MM/DD/YY**."));
                 return;
             }
 
             if (gameInt < 1)
             {
-                await ctx.RespondAsync("Game number must be at least **1**.", true);
+                await interaction.EditResponseAsync(new DSharpWebhookBuilder(new DiscordWebhookBuilder()).WithContent("Game number must be at least **1**."));
                 return;
             }
 
@@ -161,11 +154,11 @@ namespace Bot.DSharp
 
             if (!removed)
             {
-                await ctx.RespondAsync("No game record exists for that date and game number.", true);
+                await interaction.EditResponseAsync(new DSharpWebhookBuilder(new DiscordWebhookBuilder()).WithContent("No game record exists for that date and game number."));
                 return;
             }
 
-            await ctx.RespondAsync("Game record removed.", true);
+            await interaction.EditResponseAsync(new DSharpWebhookBuilder(new DiscordWebhookBuilder()).WithContent("Game record removed."));
         }
 
         [Command("record")]
@@ -174,15 +167,17 @@ namespace Bot.DSharp
         {
             if (ctx.Guild is null)
             {
-                await ctx.RespondAsync("This command can only be used in a server.", true);
                 return;
             }
+
+            var interaction = new DSharpInteractionContext(ctx);
+            await interaction.DeferInteractionResponse();
 
             var records = await m_database.GetRecordsAsync(ctx.Guild.Id);
 
             if (records.Count == 0)
             {
-                await ctx.RespondAsync("No games have been recorded yet.", true);
+                await interaction.EditResponseAsync(new DSharpWebhookBuilder(new DiscordWebhookBuilder()).WithContent("No games have been recorded yet."));
                 return;
             }
 
@@ -225,17 +220,14 @@ namespace Bot.DSharp
             output.AppendLine($"Games Played: **{orderedRecords.Count}**");
             output.AppendLine($"Good Wins: **{goodWins}**");
             output.AppendLine($"Evil Wins: **{evilWins}**");
-            output.AppendLine();
-
-            output.AppendLine("**Highest Current Winstreak:**");
 
             if (highestStreak == 0)
             {
-                output.Append(" None");
+
             }
             else
             {
-                output.Append($"**{highestStreak}** ({string.Join(", ", streakLeaders)})");
+                output.AppendLine($"**Highest Current Winstreak: {highestStreak}** ({string.Join(", ", streakLeaders)})");
             }
 
             if (specialConditionCounts.Count > 0)
@@ -250,13 +242,14 @@ namespace Bot.DSharp
             }
 
             output.AppendLine();
+            output.AppendLine();
             output.AppendLine($"Wins by Storyteller Mistake: **{storytellerMistakeWins}**");
 
-            await ctx.RespondAsync(output.ToString());
+            await interaction.EditResponseAsync(new DSharpWebhookBuilder(new DiscordWebhookBuilder()).WithContent(output.ToString()));
         }
 
         private static async Task<RecordInput?> TryParseRecordInput(
-            SlashCommandContext ctx,
+            IBotInteractionContext interaction,
             string gameDate,
             int gameInt,
             string goodPlayers,
@@ -264,13 +257,13 @@ namespace Bot.DSharp
         {
             if (!TryParseDate(gameDate, out var parsedDate))
             {
-                await ctx.RespondAsync("Invalid date. Use **MM/DD/YYYY** or **MM/DD/YY**.", true);
+                await interaction.EditResponseAsync(new DSharpWebhookBuilder(new DiscordWebhookBuilder()).WithContent("Invalid date. Use **MM/DD/YYYY** or **MM/DD/YY**."));
                 return null;
             }
 
             if (gameInt < 1)
             {
-                await ctx.RespondAsync("Game number must be at least **1**.", true);
+                await interaction.EditResponseAsync(new DSharpWebhookBuilder(new DiscordWebhookBuilder()).WithContent("Game number must be at least **1**."));
                 return null;
             }
 
@@ -279,7 +272,7 @@ namespace Bot.DSharp
 
             if (goodNames.Count == 0 || evilNames.Count == 0)
             {
-                await ctx.RespondAsync("Both teams must have at least one player.", true);
+                await interaction.EditResponseAsync(new DSharpWebhookBuilder(new DiscordWebhookBuilder()).WithContent("Both teams must have at least one player."));
                 return null;
             }
 
@@ -287,9 +280,7 @@ namespace Bot.DSharp
 
             if (allNames.Distinct(StringComparer.OrdinalIgnoreCase).Count() != allNames.Count)
             {
-                await ctx.RespondAsync(
-                    "Player names must be unique. A player cannot appear twice or on both teams.",
-                    true);
+                await interaction.EditResponseAsync(new DSharpWebhookBuilder(new DiscordWebhookBuilder()).WithContent("Player names must be unique. A player cannot appear twice or on both teams."));
                 return null;
             }
 
@@ -300,14 +291,14 @@ namespace Bot.DSharp
         {
             gameDate = gameDate.Trim();
 
-            if (gameDate.Length == 8 && gameDate[gameDate.Length - 2] == '/')
+            if (gameDate.Length == 8 && gameDate[2] == '/' && gameDate[5] == '/')
             {
-                gameDate = gameDate.Insert(gameDate.Length - 2, "20");
+                gameDate = gameDate.Insert(6, "20");
             }
 
             return DateTime.TryParseExact(
                 gameDate,
-                new[] { "MM/dd/yyyy" },
+                "MM/dd/yyyy",
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.None,
                 out parsedDate);
