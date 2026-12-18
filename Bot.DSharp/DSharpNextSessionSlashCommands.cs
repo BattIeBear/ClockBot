@@ -39,7 +39,7 @@ namespace Bot.DSharp
                 time);
         }
 
-        [Command("_admin_addstorytellertoschedule")]
+        [Command("_admin_addstoryteller")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Add or update a storyteller for the next session")]
         public async Task AddStorytellerCommand(
@@ -67,7 +67,7 @@ namespace Bot.DSharp
                 scriptName);
         }
 
-        [Command("_admin_removestorytellerfromschedule")]
+        [Command("_admin_removestoryteller")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Remove a storyteller from the next session")]
         public async Task RemoveStorytellerCommand(
@@ -85,7 +85,7 @@ namespace Bot.DSharp
                 user.Username);
         }
 
-        [Command("_admin_addplayertoschedule")]
+        [Command("_admin_addplayer")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Add a player for the next session")]
         public async Task AddPlayerCommand(
@@ -110,7 +110,7 @@ namespace Bot.DSharp
                 member.DisplayName);
         }
 
-        [Command("_admin_removeplayerfromschedule")]
+        [Command("_admin_removeplayer")]
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Remove a player from the next session")]
         public async Task RemovePlayerCommand(
