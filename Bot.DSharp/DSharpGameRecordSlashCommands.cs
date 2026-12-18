@@ -1,4 +1,5 @@
-﻿using Bot.Api.Database;
+﻿
+using Bot.Api.Database;
 using DSharpPlus.Commands;
 using DSharpPlus.Commands.ContextChecks;
 using DSharpPlus.Commands.Processors.SlashCommands;
@@ -27,13 +28,13 @@ namespace Bot.DSharp
         [Description("Add a completed game to the game record")]
         public async Task AddNewRecordCommand(
             SlashCommandContext ctx,
-            [Description("Game date in MM/DD/YYYY format")] string gameDate,
+            [Description("Game date in MM/DD/YYYY or MM/DD/YY format")] string gameDate,
             [Description("Game number for that date (1, 2, 3, etc.)")] int gameInt,
             [Description("Whether Good won")] bool goodWin,
             [Description("Comma-separated names of Good players")] string goodPlayers,
             [Description("Comma-separated names of Evil players")] string evilPlayers,
-            [Description("Special win conditions, separated by commas; leave blank if none")] string specialWinConditions,
-            [Description("Whether a Storyteller mistake affected the result")] bool storytellerMistake)
+            [Description("Whether a Storyteller mistake affected the result")] bool storytellerMistake,
+            [Description("Optional special win conditions, separated by commas")] string? specialWinConditions = null)
         {
             if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx))
             {
@@ -80,13 +81,13 @@ namespace Bot.DSharp
         [Description("Adjust an existing game record")]
         public async Task AdjustRecordCommand(
             SlashCommandContext ctx,
-            [Description("Game date in MM/DD/YYYY format")] string date,
+            [Description("Game date in MM/DD/YYYY or MM/DD/YY format")] string gameDate,
             [Description("Game number for that date")] int gameInt,
             [Description("Whether Good won")] bool goodWin,
             [Description("Comma-separated names of Good players")] string goodPlayers,
             [Description("Comma-separated names of Evil players")] string evilPlayers,
-            [Description("Special win conditions, separated by commas; leave blank if none")] string specialWinConditions,
-            [Description("Whether a Storyteller mistake affected the result")] bool storytellerMistake)
+            [Description("Whether a Storyteller mistake affected the result")] bool storytellerMistake,
+            [Description("Optional special win conditions, separated by commas")] string? specialWinConditions = null)
         {
             if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx))
             {
@@ -98,7 +99,7 @@ namespace Bot.DSharp
                 return;
             }
 
-            var parsed = await TryParseRecordInput(ctx, date, gameInt, goodPlayers, evilPlayers);
+            var parsed = await TryParseRecordInput(ctx, gameDate, gameInt, goodPlayers, evilPlayers);
 
             if (parsed is null)
             {
@@ -131,7 +132,7 @@ namespace Bot.DSharp
         [Description("Remove a game record")]
         public async Task RemoveRecordCommand(
             SlashCommandContext ctx,
-            [Description("Game date in MM/DD/YYYY format")] string date,
+            [Description("Game date in MM/DD/YYYY or MM/DD/YY format")] string gameDate,
             [Description("Game number for that date")] int gameInt)
         {
             if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx))
@@ -144,9 +145,9 @@ namespace Bot.DSharp
                 return;
             }
 
-            if (!TryParseDate(date, out var parsedDate))
+            if (!TryParseDate(gameDate, out var parsedDate))
             {
-                await ctx.RespondAsync("Invalid date. Use **MM/DD/YYYY**.", true);
+                await ctx.RespondAsync("Invalid date. Use **MM/DD/YYYY** or **MM/DD/YY**.", true);
                 return;
             }
 
@@ -250,19 +251,20 @@ namespace Bot.DSharp
 
             output.AppendLine();
             output.AppendLine($"Wins by Storyteller Mistake: **{storytellerMistakeWins}**");
+
             await ctx.RespondAsync(output.ToString());
         }
 
         private static async Task<RecordInput?> TryParseRecordInput(
             SlashCommandContext ctx,
-            string date,
+            string gameDate,
             int gameInt,
             string goodPlayers,
             string evilPlayers)
         {
-            if (!TryParseDate(date, out var parsedDate))
+            if (!TryParseDate(gameDate, out var parsedDate))
             {
-                await ctx.RespondAsync("Invalid date. Use **MM/DD/YYYY**.", true);
+                await ctx.RespondAsync("Invalid date. Use **MM/DD/YYYY** or **MM/DD/YY**.", true);
                 return null;
             }
 
@@ -294,11 +296,18 @@ namespace Bot.DSharp
             return new RecordInput(parsedDate, goodNames, evilNames);
         }
 
-        private static bool TryParseDate(string date, out DateTime parsedDate)
+        private static bool TryParseDate(string gameDate, out DateTime parsedDate)
         {
+            gameDate = gameDate.Trim();
+
+            if (gameDate.Length == 8 && gameDate[gameDate.Length - 2] == '/')
+            {
+                gameDate = gameDate.Insert(gameDate.Length - 2, "20");
+            }
+
             return DateTime.TryParseExact(
-                date,
-                "MM/dd/yyyy",
+                gameDate,
+                new[] { "MM/dd/yyyy" },
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.None,
                 out parsedDate);
