@@ -1,5 +1,4 @@
-﻿
-using Bot.Api;
+﻿using Bot.Api;
 using Bot.Api.Database;
 using DSharpPlus.Commands;
 using DSharpPlus.Commands.ContextChecks;
@@ -28,14 +27,14 @@ namespace Bot.DSharp
         [RequirePermissions(DiscordPermission.Administrator)]
         [Description("Add a completed game to the game record")]
         public async Task AddNewRecordCommand(
-            SlashCommandContext ctx,
-            [Description("Game date in MM/DD/YYYY or MM/DD/YY format")] string gameDate,
-            [Description("Game number for that date (1, 2, 3, etc.)")] int gameInt,
-            [Description("Whether Good won")] bool goodWin,
-            [Description("Comma-separated names of Good players")] string goodPlayers,
-            [Description("Comma-separated names of Evil players")] string evilPlayers,
-            [Description("Whether a Storyteller mistake affected the result")] bool storytellerMistake,
-            [Description("Optional special win conditions, separated by commas")] string? specialWinConditions = null)
+    SlashCommandContext ctx,
+    [Description("Game date in MM/DD/YY format")] string gameDate,
+    [Description("Game number for that date (1, 2, 3, etc.)")] int gameInt,
+    [Description("Whether Good won")] bool goodWin,
+    [Description("Comma-separated names of Good players")] string goodPlayers,
+    [Description("Comma-separated names of Evil players")] string evilPlayers,
+    [Description("Special win conditions, separated by commas, or None")] string? specialWinConditions = null,
+    [Description("Whether a Storyteller mistake affected the result")] bool storytellerMistake = false)
         {
             if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx) || ctx.Guild is null)
             {
@@ -78,13 +77,13 @@ namespace Bot.DSharp
         [Description("Adjust an existing game record")]
         public async Task AdjustRecordCommand(
             SlashCommandContext ctx,
-            [Description("Game date in MM/DD/YYYY or MM/DD/YY format")] string gameDate,
+            [Description("Game date in MM/DD/YY format")] string gameDate,
             [Description("Game number for that date")] int gameInt,
             [Description("Whether Good won")] bool goodWin,
             [Description("Comma-separated names of Good players")] string goodPlayers,
             [Description("Comma-separated names of Evil players")] string evilPlayers,
-            [Description("Whether a Storyteller mistake affected the result")] bool storytellerMistake,
-            [Description("Optional special win conditions, separated by commas")] string? specialWinConditions = null)
+            [Description("Special win conditions, separated by commas, or None")] string? specialWinConditions = null,
+            [Description("Whether a Storyteller mistake affected the result")] bool storytellerMistake = false)
         {
             if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx) || ctx.Guild is null)
             {
@@ -127,7 +126,7 @@ namespace Bot.DSharp
         [Description("Remove a game record")]
         public async Task RemoveRecordCommand(
             SlashCommandContext ctx,
-            [Description("Game date in MM/DD/YYYY or MM/DD/YY format")] string gameDate,
+            [Description("Game date in MM/DD/YY format")] string gameDate,
             [Description("Game number for that date")] int gameInt)
         {
             if (!await DSharpCommandPermissions.RequireAdministratorAsync(ctx) || ctx.Guild is null)
@@ -162,7 +161,7 @@ namespace Bot.DSharp
         }
 
         [Command("record")]
-        [Description("Show the recorded game results and player winstreaks")]
+        [Description("Show the recorded game results")]
         public async Task RecordCommand(SlashCommandContext ctx)
         {
             if (ctx.Guild is null)
@@ -227,7 +226,7 @@ namespace Bot.DSharp
             }
             else
             {
-                output.AppendLine($"**Highest Current Winstreak: {highestStreak}** ({string.Join(", ", streakLeaders)})");
+                output.AppendLine($"Highest Current Winstreak: **{highestStreak}** ({string.Join(", ", streakLeaders)})");
             }
 
             if (specialConditionCounts.Count > 0)
@@ -241,7 +240,6 @@ namespace Bot.DSharp
                 }
             }
 
-            output.AppendLine();
             output.AppendLine();
             output.AppendLine($"Wins by Storyteller Mistake: **{storytellerMistakeWins}**");
 
