@@ -2,7 +2,7 @@
 
 A Discord bot to assist with running a game of Blood on the Clocktower on Discord.
 
-ClockBot provides character lookups, script information, player counts, session scheduling, and game records. It can also automatically react to messages mentioning the official scripts.
+ClockBot provides role lookups, script information, player counts, session scheduling, and game records. It can also automatically react to messages mentioning the official scripts.
 
 # Invite the Bot
 
@@ -12,7 +12,7 @@ For information about setting up a Town, see [SETUP.md](SETUP.md).
 
 # Character Lookup
 
-Use `/role` to look up official Blood on the Clocktower characters by name. Character autocomplete is available for official characters.
+Use `/role` to look up official Blood on the Clocktower characters by name. Role autocomplete is available for official roles only.
 
 # Scripts
 
@@ -20,7 +20,7 @@ ClockBot provides information about the three official scripts and supports regi
 
 Use `/showallscripts` to list the official and registered custom scripts available to your server. Use `/showscript` to display an individual script's name, author, and Script Maker link.
 
-Administrators can register and remove custom scripts. Custom scripts are stored separately for each Discord server. Characters from custom scripts are not added to `/role` autocomplete.
+Administrators can register and remove custom scripts. Custom scripts are stored separately for each Discord server. Roles from custom scripts are not added to `/role` autocomplete.
 
 # Player Count
 

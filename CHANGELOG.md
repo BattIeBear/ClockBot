@@ -6,26 +6,27 @@
 * Replaced the legacy Python implementation with the new C# application.
 * Updated project dependencies and resolved known security vulnerabilities.
 * Improved error handling, nullability, and overall code maintainability.
-* Added character autocomplete to the `/role` command, supporting official and server-specific custom characters.
+* Added character autocomplete to the `/role` command for official characters.
 * Added the `/playercount` command.
 * Redesigned custom script management to use Blood on the Clocktower Script Maker links instead of JSON URLs.
-* Added `/addscript` and `/removescript` commands for registering and removing custom scripts on individual servers.
+* Added `/_admin_addscript` and `/_admin_removescript` commands for registering and removing custom scripts on individual servers.
 * Added `/showallscripts` to display the three official scripts and all custom scripts registered on the server, including their authors.
 * Added `/showscript` to display a script's name, author, and Script Maker link.
 * Updated official script listings to use Script Maker links and identify The Pandemonium Institute as the author.
 * Removed custom script downloading, parsing, and caching. Custom scripts are now stored as registrations only.
 * Added `/next` to display the next scheduled session for a Discord server, including its date, time, Storytellers, assigned scripts, and confirmed players.
-  * Added `/_admin_next_updateschedule` to update the scheduled session date and time.
-  * Added `/_admin_next_addstoryteller` and `/_admin_next_removestoryteller` to manage the next session's Storytellers and script assignments.
-  * Added `/_admin_next_addplayer` and `/_admin_next_removeplayer` to manage confirmed players for the next session.
-  * Added `/_admin_next_clear` to clear the next session's schedule and attendance lists.
+  * Added `/_admin_updateschedule` to update the scheduled session date and time.
+  * Added `/_admin_addstoryteller` and `/_admin_removestoryteller` to manage the next session's Storytellers and script assignments.
+  * Added `/_admin_addplayer` and `/_admin_removeplayer` to manage confirmed players for the next session.
+  * Added `/_admin_clearschedule` to clear the next session's schedule and attendance lists.
   * Added script links to the `/next` output.
-* Added `/whisper` to privately send a message to a player.
 * Added a game-record system to track completed games, including outcomes, player lists, special win conditions, and Storyteller mistakes.
-* Added `/_admin_addnewrecord` to register completed games.
-* Added `/record` to display game-record statistics, including player wins and win streaks.
+  * Added `/_admin_addnewrecord` to register completed games.
+  * Added `/_admin_adjustrecord` to update existing game records.
+  * Added `/_admin_removerecord` to remove game records.
+  * Added `/record` to display game-record statistics, including Good and Evil wins, special win condition totals, Storyteller mistake wins, and player winstreaks.
 * Added automatic script emoji reactions to new messages containing recognized script names and abbreviations. Supports Trouble Brewing (`tb`), Bad Moon Rising (`bmr`), and Sects & Violets (`s&v`), including the phrase `sex and violence`.
-* Improved command authorization for Administrator and town-specific Storyteller commands.
+* Improved command authorization for Administrator and Town-specific Storyteller commands.
 * Made most Discord-game commands hidden while updating.
 
 # Bot on the Clocktower Changelog

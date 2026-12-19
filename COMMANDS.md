@@ -25,7 +25,7 @@ Display the list of commands available to all server members.
 
 **Access:** Everyone
 
-Look up a character by name. Character autocomplete supports official characters and custom characters registered for the server.
+Look up an official Blood on the Clocktower role by name. Role autocomplete supports official roles only at this time.
 
 ## `/playercount`
 
@@ -77,7 +77,7 @@ Display the administrative commands available through ClockBot.
 
 Display the administrative scheduling commands.
 
-## Town Management
+## Script Management
 
 ### `/_admin_addscript <name> <author> <link>`
 
@@ -154,5 +154,3 @@ The parameters have the same meanings and validation rules as `/_admin_addnewrec
 ### `/_admin_removerecord <gameDate> <gameInt>`
 
 Remove an existing game record using its date and game number.
-
----
