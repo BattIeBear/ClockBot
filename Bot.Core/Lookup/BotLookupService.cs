@@ -176,7 +176,7 @@ namespace Bot.Core.Lookup
 
             foreach (var script in customScripts.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
             {
-                sb.AppendLine($"{script.Name}, by {script.Author}");
+                sb.AppendLine($"{script.Name}\tby\t{script.Author}");
             }
 
             if (sb.Length == 0)

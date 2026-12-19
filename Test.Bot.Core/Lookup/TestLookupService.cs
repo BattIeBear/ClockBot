@@ -425,8 +425,8 @@ namespace Test.Bot.Core.Lookup
                 {
                     Assert.Contains("Official Scripts:", ir.Message);
                     Assert.Contains("Custom Scripts:", ir.Message);
-                    Assert.Contains("Script One, by Author One", ir.Message);
-                    Assert.Contains("Script Two, by Author Two", ir.Message);
+                    Assert.Contains("Script One\tby\tAuthor One", ir.Message);
+                    Assert.Contains("Script Two\tby\tAuthor Two", ir.Message);
                     Assert.False(ir.IncludeComponents);
                 });
         }

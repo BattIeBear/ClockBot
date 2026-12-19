@@ -527,8 +527,8 @@ namespace Bot.Core
                 $"Outsiders: {outsiders[index]}\n" +
                 $"Minions: {minions[index]}\n" +
                 $"Demons: {demons[index]}\n\n" +
-                "Alive:\n" +
-                "Dead:";
+                "Alive: \n" +
+                "Dead: ";
 
             return InteractionResult.FromMessage(result);
         }
