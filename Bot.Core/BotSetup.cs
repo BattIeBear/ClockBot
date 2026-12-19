@@ -504,7 +504,7 @@ namespace Bot.Core
             int[] townsfolk = { 3, 3, 5, 5, 5, 7, 7, 7, 9, 9, 9 };
             int[] outsiders = { 0, 1, 0, 1, 2, 0, 1, 2, 0, 1, 2 };
             int[] minions = { 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3 };
-            int[] demons = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+            int[] demons = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }; 
 
             if (playerCount < 5)
             {
