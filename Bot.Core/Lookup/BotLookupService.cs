@@ -143,8 +143,7 @@ namespace Bot.Core.Lookup
         }
 
 
-        private async Task<InteractionResult> PerformListScriptsAsync(
-            IProcessLogger _, IBotInteractionContext ctx)
+        private async Task<InteractionResult> PerformListScriptsAsync(IProcessLogger _, IBotInteractionContext ctx)
         {
             var customScripts = await m_lookupDb.GetScriptsAsync(ctx.Guild.Id);
 
@@ -153,42 +152,31 @@ namespace Bot.Core.Lookup
                 return "No scripts are available.";
             }
 
-            const string reset = "\x1b[0m";
-            const string red = "\x1b[31m";
-            const string yellow = "\x1b[93m";
-            const string purple = "\x1b[95m";
-            const string white = "\x1b[97m";
-
             var sb = new StringBuilder();
 
-            sb.AppendLine("Official Scripts:");
+            sb.AppendLine("**Official Scripts:**");
+
             foreach (var entry in m_urlProvider.ScriptMakerUrls)
             {
                 string author = m_urlProvider.ScriptAuthors.TryGetValue(entry.Key, out var officialAuthor)
                     ? officialAuthor
                     : "Author not available";
 
-                string color = entry.Key switch
-                {
-                    "Trouble Brewing" => red,
-                    "Bad Moon Rising" => yellow,
-                    "Sects & Violets" => purple,
-                    _ => white
-                };
-
-                sb.AppendLine($"{color}{entry.Key}\tby\t{author}{reset}");
+                sb.AppendLine($"{entry.Key}, by {author}");
             }
+
             if (customScripts.Count == 0)
             {
-                sb.AppendLine($"{white}\nNo custom scripts are registered on this server.{reset}");
+                sb.AppendLine("\nNo custom scripts are registered on this server.");
             }
             else
             {
-                sb.AppendLine($"{white}\nCustom Scripts:{reset}");
+                sb.AppendLine("\n**Custom Scripts:**");
             }
+
             foreach (var script in customScripts.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
             {
-                sb.AppendLine($"{white}{script.Name}\tby\t{script.Author}{reset}");
+                sb.AppendLine($"{script.Name}, by {script.Author}");
             }
 
             if (sb.Length == 0)
@@ -196,7 +184,7 @@ namespace Bot.Core.Lookup
                 return "No scripts are available.";
             }
 
-            return InteractionResult.FromMessage($"```ansi\n{sb}```");
+            return InteractionResult.FromMessage(sb.ToString());
         }
 
 

@@ -506,42 +506,31 @@ namespace Bot.Core
             int[] minions = { 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3 };
             int[] demons = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 
-            //ANSI Color Codes https://xscript.net/ansi-color-codes
-
-            string purple = "\x1b[95m";
-            string blue = "\x1b[34m";
-            string cyan = "\x1b[96m";
-            string orange = "\x1b[93m";
-            string red = "\x1b[31m";
-            string alive = "\x1b[92m";
-            string dead = "\x1b[97m";
-            string reset = "\u001b[0m";
-
             if (playerCount < 5)
             {
                 string chart =
-                    $"{purple}Players:     {string.Join("", players.Select((p, i) => (p == 15 ? "15+" : p.ToString()) + (i < players.Count() - 1 ? (p < 10 ? " | " : "| ") : "")))}{reset}\n" +
-                    $"{blue}Townsfolk:   {string.Join(" | ", townsfolk)}{reset}\n" +
-                    $"{cyan}Outsiders:   {string.Join(" | ", outsiders)}{reset}\n" +
-                    $"{orange}Minions:     {string.Join(" | ", minions)}{reset}\n" +
-                    $"{red}Demons:      {string.Join(" | ", demons)}{reset}";
+                    $"Players:     {string.Join("", players.Select((p, i) => (p == 15 ? "15+" : p.ToString()) + (i < players.Length - 1 ? (p < 10 ? " | " : "| ") : "")))}\n" +
+                    $"Townsfolk:   {string.Join(" | ", townsfolk)}\n" +
+                    $"Outsiders:   {string.Join(" | ", outsiders)}\n" +
+                    $"Minions:     {string.Join(" | ", minions)}\n" +
+                    $"Demons:      {string.Join(" | ", demons)}";
 
-                return InteractionResult.FromMessage($"**Player Count**\n```ansi\n{chart}\n```");
+                return InteractionResult.FromMessage($"**Player Count**\n{chart}");
             }
 
             int index = Math.Min(playerCount, 15) - 5;
             string playerLabel = playerCount >= 15 ? "15+" : playerCount.ToString();
 
             string result =
-                $"{purple}Players: {playerLabel}{reset}\n" +
-                $"{blue}Townsfolk: {townsfolk[index]}{reset}\n" +
-                $"{cyan}Outsiders: {outsiders[index]}{reset}\n" +
-                $"{orange}Minions: {minions[index]}{reset}\n" +
-                $"{red}Demons: {demons[index]}{reset}\n\n" +
-                $"{alive}Alive: {reset}\n" +
-                $"{dead}Dead: {reset}";
+                $"Players: {playerLabel}\n" +
+                $"Townsfolk: {townsfolk[index]}\n" +
+                $"Outsiders: {outsiders[index]}\n" +
+                $"Minions: {minions[index]}\n" +
+                $"Demons: {demons[index]}\n\n" +
+                "Alive:\n" +
+                "Dead:";
 
-            return InteractionResult.FromMessage($"```ansi\n{result}\n```");
+            return InteractionResult.FromMessage(result);
         }
     }
 

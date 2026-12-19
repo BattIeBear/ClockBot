@@ -423,11 +423,10 @@ namespace Test.Bot.Core.Lookup
                 },
                 (_, ir) =>
                 {
-                    Assert.Contains(script1, ir.Message);
-                    Assert.Contains("Author One", ir.Message);
-                    Assert.Contains(script2, ir.Message);
-                    Assert.Contains("Author Two", ir.Message);
-                    Assert.Contains("ansi", ir.Message);
+                    Assert.Contains("Official Scripts:", ir.Message);
+                    Assert.Contains("Custom Scripts:", ir.Message);
+                    Assert.Contains("Script One, by Author One", ir.Message);
+                    Assert.Contains("Script Two, by Author Two", ir.Message);
                     Assert.False(ir.IncludeComponents);
                 });
         }
