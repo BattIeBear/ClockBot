@@ -162,7 +162,7 @@ namespace Bot.Core.Lookup
                     ? officialAuthor
                     : "Author not available";
 
-                sb.AppendLine($"{entry.Key}, by {author}");
+                sb.AppendLine($"{entry.Key}\tby\t{author}");
             }
 
             if (customScripts.Count == 0)
