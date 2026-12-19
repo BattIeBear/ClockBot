@@ -1,89 +1,88 @@
-# Bot on the Clocktower
+# ClockBot
 
-A Discord bot to assist with running a game of Blood on the Clocktower on Discord
+A Discord bot to assist with running a game of Blood on the Clocktower on Discord.
 
-This bot handles setting up all the channels, roles, and permissions you need to play Blood on the Clocktower, as well as moving the players back and forth during the various phases of the game without needing to type in complex movement commands!
+ClockBot provides character lookups, script information, player counts, session scheduling, and game records. It can also automatically react to messages mentioning the official scripts.
 
 # Invite the Bot
 
-##Replace with current invite
+First, you need to **>>** [invite ClockBot](https://discord.com/oauth2/authorize?client_id=1572640453419859978&permissions=286280784&integration_type=0&scope=bot+applications.commands) **<<**
 
-First, you need to **\>\>** [invite the bot](https://discord.com/api/oauth2/authorize?client_id=795055055509651456&permissions=419441680&scope=applications.commands%20bot) **\<\<**
+For information about setting up a Town, see [SETUP.md](SETUP.md).
 
-For more information on the permissions it requests, see [Permission Details](#permission-details).
+# Character Lookup
 
-# Quick Start: `/createtown`
+Use `/role` to look up official Blood on the Clocktower characters by name. Character autocomplete is available for official characters.
 
-To quickly set up your town, simply send a command to the bot with the name of your town.
-You can also specify whether you'd like to use the "Night Category" with Cottages via the `usenight` param - some players don't use it.
+# Scripts
 
-> `/createtown townname:"Ravenswood Bluff"`
+ClockBot provides information about the three official scripts and supports registering custom scripts for your server.
 
-This will create all the categories, channels, and roles needed by Ravenswood Bluff.
+Use `/showallscripts` to list the official and registered custom scripts available to your server. Use `/showscript` to display an individual script's name, author, and Script Maker link.
 
-The bot supports more than 1 town per Discord server. With 2 differently-named towns, you can run 2 games at once on the same server.
+Administrators can register and remove custom scripts. Custom scripts are stored separately for each Discord server. Characters from custom scripts are not added to `/role` autocomplete.
 
-## Explanation of the Setup
+# Player Count
 
-For more information on precisely what this command does (what categories, roles, and permissions are created), see the [Setup Details](SETUP.md) and [Command Details](COMMANDS.md) documentation.
+Use `/playercount` to display the player count chart for the Town associated with the current channel.
 
-# Gameplay
+# Next Session
 
-All players can gather in the Town Square channel while the Storyteller sets up the game on https://clocktower.online (or whatever mechanism your group uses).
+ClockBot can maintain one upcoming session schedule per Discord server.
 
-##NOTE: Replace `/game` with new functionality 
+Use `/next` to display the scheduled date and time, Storytellers, their assigned scripts, and confirmed players. Script names link to their Script Maker pages when a link is available.
 
-When it's time for Night 1 to begin, the Storyteller should use the `/game` command to start a new game.
+Administrators can manage the schedule and attendance lists.
 
-![image](https://user-images.githubusercontent.com/151635/162874601-a94936c7-de43-4c0b-ad08-6089f67f6dc3.png)
+# Game Records
 
-From here, they can hit the Night button to move into the Night phase of the game.
+ClockBot can maintain a manual record of completed games for each Discord server.
 
-## Initial Evil Info
-If desired, to distribute the Minion and Demon info (but not the Demon bluffs), the Storyteller can use the `/evil` command (see [Command Details](COMMANDS.md)) to quickly send messages to all the Evil players informing them of their teammates.
+Use `/record` to display recorded results, including Good and Evil wins, the highest current player winstreak, special win condition totals, and wins affected by Storyteller mistakes.
 
-## Night Phase
-During the Night, the Storyteller can visit Cottages as dictated by the night order (the players are alphabetized into the Cottages to make finding players easier). The permissions are set up to allow the Storyteller to screen-share with users in the Cottages (for instance, to show the Grimoire to the Spy or Widow).
+A player's winstreak counts consecutive games that the player personally won, regardless of which team they played on. A loss resets that player's streak.
 
-Once the night phase is complete, the Storyteller presses the Day button (or uses the `/day` command) to bring the players back to the Town Square and begin the day.
+Administrators can add, adjust, and remove game records.
 
-## Day Phase
-Players can switch to other Daytime channels to have semi-private conversations until the Storyteller is ready to open nominations. The Storyteller may use the Vote button (or `/vote` command) or set a Vote Timer using the dropdown (or `/votetimer` command) to drag all the players back to the Town Square.
+# Automatic Script Reactions
 
-This cycle of night & day continues until there's a winner!
+ClockBot can automatically react to new messages mentioning one or more of the official scripts.
 
-If you'd like to start a new game with a new Storyteller, the new Storyteller can run `/game`, `/night` or any other command when ready to take over Storytelling duties.
+| Script | Recognized terms |
+| --- | --- |
+| Trouble Brewing | `trouble brewing`, `tb` |
+| Bad Moon Rising | `bad moon rising`, `bmr` |
+| Sects & Violets | `sects and violets`, `sex and violence`, `s&v` |
 
-Once you're all done playing, a Storyteller can optionally push the End Game button (or run `/endgame`) to remove roles and nicknames, generally cleaning up the town (though the bot will run this automatically after a few hours).
+Matching is case-insensitive. Abbreviations are matched as standalone terms. A message can match multiple scripts and receive multiple reactions.
 
-If you have more than one Storyteller, check out the `/storytellers` command in the [Command Details](COMMANDS.md).
+For this feature to work, the server must have custom emojis with these exact names:
 
-# A Word About Rate Limits
+- `TroubleBrewing`
+- `BadMoonRising`
+- `SectsAndViolets`
 
-Discord sometimes limits how many commands a bot can execute in a given timeframe (for good reason).
-
-This is most noticeable when you run `/night`, `/day`, or `/vote` in larger groups - frequently only some (usually about 10) of the players will initially be moved, and there will be a delay of several seconds before the rest are moved.
-
-This is normal behavior and not something to worry about! Just be patient and everyone will move eventually. Make sure you wait for everyone to wake up from their cottages in the morning!
-
-The bot randomizes the order people are moved in, so it won't end up leaving the whole evil team with 10 extra seconds to plot by coincidence.
-
-If you run into much longer delays, failures to move, or other errors, do let us know, however.
+ClockBot also needs permission to view the channel and add reactions. Message Content Intent must be enabled in the Discord Developer Portal under **Bot → Privileged Gateway Intents**.
 
 # Command Details
 
-For full details of all the supported commands, see the [Command Details](COMMANDS.md) documentation.
+For a complete list of commands and their parameters, see [COMMANDS.md](COMMANDS.md).
 
 # Permission Details
 
-The bot requests the following permissions:
+The bot requests the following Discord permissions:
 
 | Permission | Why? |
 | ---------- | ---- |
-| Manage Channels | To create/destroy channels and categories with `/createtown` and `/destroytown` commands |
-| Manage Roles | To grant/remove Storyteller and Villager roles<br/>To create/destroy roles with `/createtown` and `/destroytown` commands |
-| Manage Nicknames | To add/remove **(ST)** for the Storyteller's nickname |
-| Move Members | To move players to nighttime rooms or back to the Town Square |
-| Manage Messages | To delete `/evil` command messages so players can't see who's evil |
-| View Channels | Required for many operations |
-| Send Messages | Required for many operations |
+| Manage Channels | Retained for Town channel and category management functionality. |
+| Add Reactions | Required for automatic script reactions. |
+| View Channels | Required to access channels and check new messages. |
+| Send Messages | Allows the bot to send messages in channels. |
+| Embed Links | Allows the bot to include links and embeds in its messages. |
+| Connect | Retained for voice channel functionality. |
+| Move Members | Retained for moving players between voice channels. |
+| Manage Roles | Retained for Town role management functionality. |
+
+These are the permissions requested by the invite link. Some are retained for Town and gameplay functionality that is not currently exposed through the registered slash commands.
+
+ClockBot does not request the Discord Administrator permission.
