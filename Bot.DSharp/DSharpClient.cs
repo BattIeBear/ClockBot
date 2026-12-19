@@ -3,6 +3,7 @@ using Bot.Api.Database;
 using DSharpPlus;
 using DSharpPlus.Commands;
 using DSharpPlus.Commands.Processors.SlashCommands;
+using DSharpPlus.Entities;
 using DSharpPlus.EventArgs;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -39,8 +40,7 @@ namespace Bot.DSharp
                 throw new InvalidDiscordTokenException();
             }
 
-            m_builder = DiscordClientBuilder.CreateSharded(token, DiscordIntents.AllUnprivileged);
-
+            m_builder = DiscordClientBuilder.CreateSharded(token, DiscordIntents.AllUnprivileged | DiscordIntents.MessageContents);
             m_builder.ConfigureEventHandlers(b => b
                 .HandleSessionCreated((sender, e) =>
                 {
@@ -48,7 +48,8 @@ namespace Bot.DSharp
                     return Task.CompletedTask;
                 })
                 .HandleComponentInteractionCreated(ComponentInteractionCreated)
-                .HandleModalSubmitted(ModalSubmitted));
+                .HandleModalSubmitted(ModalSubmitted)
+                .HandleMessageCreated(MessageCreated));
 
             m_discordFactory = (IDiscordClientFactory)serviceProvider.GetService(typeof(IDiscordClientFactory))!;
         }
@@ -149,6 +150,39 @@ namespace Bot.DSharp
         private Task ModalSubmitted(DiscordClient sender, ModalSubmittedEventArgs e)
         {
             throw new NotImplementedException();
+        }
+
+        private async Task MessageCreated(DiscordClient sender, MessageCreatedEventArgs e)
+        {
+            var guild = e.Guild;
+            var channel = e.Message.Channel;
+            var author = e.Message.Author;
+
+            if (guild is null || channel is null || author is null || author.IsBot || string.IsNullOrWhiteSpace(e.Message.Content))
+            {
+                return;
+            }
+
+            var emojiNames = DSharpScriptReactionMatcher.GetMatchingEmojiNames(e.Message.Content);
+            if (emojiNames.Count == 0)
+            {
+                return;
+            }
+
+            var permissions = guild.CurrentMember.PermissionsIn(channel);
+            if (!permissions.HasPermission(DiscordPermission.ViewChannel) || !permissions.HasPermission(DiscordPermission.AddReactions))
+            {
+                return;
+            }
+
+            foreach (var emojiName in emojiNames)
+            {
+                var emoji = guild.Emojis.Values.FirstOrDefault(x => x.Name == emojiName);
+                if (emoji is not null)
+                {
+                    await e.Message.CreateReactionAsync(emoji);
+                }
+            }
         }
 
         public class InvalidDiscordTokenException : Exception { }
